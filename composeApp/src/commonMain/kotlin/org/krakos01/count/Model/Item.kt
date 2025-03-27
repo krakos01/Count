@@ -10,4 +10,15 @@ data class Item(
     var count: Int,
     var dateOfLastChange: LocalDateTime,
     var marked: Boolean
-)
+) {
+    // Compare only by id, because dateOfLastChange sometimes introduces errors and
+    // we assume that id is unique.
+    override fun equals(other: Any?): Boolean {
+        return other is Item && other.id == id
+    }
+
+    override fun hashCode(): Int {
+        return id.hashCode()
+    }
+
+}

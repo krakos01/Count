@@ -1,7 +1,7 @@
 package org.krakos01.count.Screen
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,13 +19,13 @@ import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +46,11 @@ fun todaysDate(): LocalDateTime {
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onItemClick: (Item) -> Unit,
+    onItemHold: (Item) -> Unit,
+    selectedItems: List<Item>,
+) {
     val now = todaysDate()
     val items = listOf<Item>(
         Item(1, "T-Shirt Reserved Biały", null, 5, now, false),
@@ -58,47 +60,14 @@ fun HomeScreen() {
         Item(5, "Koszula w kratę czerwono-niebieska", null, 2, now, true),
     )
 
-    Items(items)
-}
 
 
-@Composable
-fun SingleItem(
-    name: String,
-    count: Int,
-    marked: Boolean,
-    color: Color
-) {
-    val itemTextStyle = MaterialTheme.typography.h6
-    Row(
-        modifier = Modifier.background(color).fillMaxWidth().wrapContentHeight(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.padding(4.dp)) {
-            Row {
-                Text(name, style = itemTextStyle, fontFamily = FontFamily.Serif)
-                Spacer(Modifier.width(8.dp))
-            }
-            Row{
-                if (marked) {
-                    Image(
-                        Icons.Filled.Warning,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp).align(Alignment.CenterVertically)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(
-                    "Count: $count",
-                    style = MaterialTheme.typography.body1,
-                    fontFamily = FontFamily.Serif,
-                )
-            }
-        }
-        Spacer(Modifier.weight(1F))
-        ChangeCountButtons({},count)
-    }
-    Divider(Modifier.height(1.dp))
+    Items(
+        items,
+        onItemClick,
+        onItemHold,
+        selectedItems
+    )
 }
 
 
@@ -106,14 +75,34 @@ fun SingleItem(
 fun ItemBox(
     item: Item,
     itemsAvgCount: Float,
-    // onWordClick: (Word) -> Unit
+    onItemClick: (Item) -> Unit,
+    onItemHold: (Item) -> Unit,
+    isSelected: Boolean
 ) {
+    val is2 by remember { mutableStateOf(isSelected) }
+
+    println("Rendering ItemBox for ${item.id}, isSelected=$isSelected")
+
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
             .wrapContentHeight()
-            //.clickable { onWordClick(item) }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = {
+                        onItemClick(item)
+                    },
+                    onLongPress = {
+                        onItemHold(item)
+                    }
+                )
+            }
+            .border(
+                width = 10.dp,
+                color = if (is2) Color.Red else Color.Transparent
+            )
 
     ) {
         Column(
@@ -189,7 +178,10 @@ fun ItemDetails(
 
 @Composable
 fun Items(
-    items: List<Item>
+    items: List<Item>,
+    onItemClick: (Item) -> Unit,
+    onItemHold: (Item) -> Unit,
+    selectedItems: List<Item>
 ) {
     // Find average count of item
     val avgCount = items.map { it.count }.average().toFloat()
@@ -199,8 +191,13 @@ fun Items(
         //verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 4.dp)
     ) {
-        this.items(items) {
-            ItemBox(it, avgCount)
+        this.items(items, key = { it.id }) {item ->
+            ItemBox(
+                item,
+                avgCount,
+                onItemClick,
+                onItemHold,
+                selectedItems.contains(item))
             Divider(modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 0.dp))
         }
         /* items.forEach {
@@ -216,6 +213,7 @@ fun Items(
         }*/
     }
 }
+
 
 
 @Composable
