@@ -21,4 +21,14 @@ data class Item(
         return id.hashCode()
     }
 
+    companion object {
+        val SAMPLE_ITEM = Item(
+            1,
+            "Sample Item",
+            null,
+            0,
+            LocalDateTime(2023, 10, 27, 10, 30),
+            true
+        )
+    }
 }

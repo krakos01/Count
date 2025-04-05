@@ -37,7 +37,6 @@ class CountViewModel : ViewModel() {
     // Represents selected items
     private val _selectedItems = MutableStateFlow<List<Item>>(emptyList())
     val selectedItems: StateFlow<List<Item>> = _selectedItems.asStateFlow()
-   // val selectedItemsCount = _selectedItems.asStateFlow().value.count()
 
 
     /**
@@ -80,37 +79,39 @@ class CountViewModel : ViewModel() {
     }
 
     /**
-     * Select / Unselect item if at least one is selected.
-     * Increase count otherwise.
+     * Increase count on item click.
      *
      * @param item The item that was clicked.
      */
-    fun onItemClick(item: Item) {
-        if (_selectedItems.value.isNotEmpty()) {
-            _selectedItems.update {
-                if (it.contains(item)) {
-                    it - item
-                } else {
-                    it + item
-                }
-            }
+    fun onItemClick(item: Item) = item.count++
 
-        }
-        else {
-            item.count++
-        }
-    }
 
     /**
+     * todo: Remove
      * Select item if no other item is selected.
      *
      * @param item The item that was clicked.
      */
-    fun onItemHold(item: Item) {
+    /*fun onItemHold(item: Item) {
         if (_selectedItems.value.isEmpty()) {
             _selectedItems.update { it + item }
         }
+    }*/
+
+
+    /**
+     * Select / Unselect item.
+     */
+    fun onCheckboxClick(item: Item) {
+        _selectedItems.update {
+            if (it.contains(item)) {
+                it - item
+            } else {
+                it + item
+            }
+        }
     }
+
 
     /**
      * Unselect all items.

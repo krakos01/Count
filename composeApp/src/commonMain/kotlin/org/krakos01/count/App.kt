@@ -63,7 +63,8 @@ fun App() {
         ) {
             HomeScreen(
                 countVM::onItemClick,
-                countVM::onItemHold,
+                //countVM::onItemHold,
+                countVM::onCheckboxClick,
                 selectedItems.value.toList()
             )
         }
