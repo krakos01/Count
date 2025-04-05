@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.BottomSheetScaffold
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material.ListItem
 import androidx.compose.material.MaterialTheme
@@ -19,9 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.krakos01.count.IconUtils.Plus
 import org.krakos01.count.Screen.HomeScreen
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -39,7 +38,7 @@ fun App() {
             scaffoldState = state,
             sheetContent = {
                 if (selectedItems.value.count() > 0) {
-                   Column {
+                   Column(Modifier.testTag("bottomSheet")) {
                         Text(
                             "Actions",
                             modifier = Modifier.height(56.dp).fillMaxSize().wrapContentSize()
@@ -72,12 +71,13 @@ fun App() {
 }
 
 /*
- * todo: Jeśli item/-y zaznaczony/e (np. poprzez przytrzymanie) -> count++
- *       Jeśli nic nie zaznaczone -> Co dodać? Item / Group
- *       Jeśli itemy zaznaczone i FAB przytrzymany -> Dodać czy odjąć? (count++/--)
- *       Zawsze można cofnąć zmianę (pojawi się ikonka przy fab), jeśli nie zostanie cofnięta, np.
- *       zaznaczjąc inny item, albo klikając na FAB, to zmiana zostaje zatwierdzona.
- */
+ *  Jeśli item/-y zaznaczony/e (np. poprzez przytrzymanie) -> count++
+ *  Jeśli nic nie zaznaczone -> Co dodać? Item / Group
+ *  Jeśli itemy zaznaczone i FAB przytrzymany -> Dodać czy odjąć? (count++/--)
+ *  Zawsze można cofnąć zmianę (pojawi się ikonka przy fab), jeśli nie zostanie cofnięta, np.
+ *  zaznaczjąc inny item, albo klikając na FAB, to zmiana zostaje zatwierdzona.
+
+
 @Composable
 fun FAB() {
     FloatingActionButton(
@@ -87,3 +87,4 @@ fun FAB() {
         Icon(Plus, null)
     }
 }
+*/
