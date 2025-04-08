@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,22 +29,23 @@ import org.krakos01.count.Screen.HomeScreen
 @Preview
 fun App() {
     val countVM = CountViewModel()
+    val uiState by countVM.uiState.collectAsState()
     val state = rememberBottomSheetScaffoldState()
     val scope = rememberCoroutineScope()
 
-    val selectedItems = countVM.selectedItems.collectAsState()
 
     MaterialTheme {
         BottomSheetScaffold(
             scaffoldState = state,
             sheetContent = {
-                if (selectedItems.value.count() > 0) {
-                   Column(Modifier.testTag("bottomSheet")) {
-                        Text(
+                // Something is wrong here - if I do this in outer scope it doesn't work
+                if (uiState.items.count { it.isMarked } > 0) {
+                    Column(Modifier.testTag("bottomSheet")) {
+                       Text(
                             "Actions",
                             modifier = Modifier.height(56.dp).fillMaxSize().wrapContentSize()
                         )
-                        LazyColumn {
+                       LazyColumn {
                             items(5) {
                                 ListItem(
                                     text = { Text("Item $it") },
@@ -56,15 +58,16 @@ fun App() {
                                 )
                             }
                         }
-                    }
+                   }
                 }
             }
         ) {
             HomeScreen(
-                countVM::onItemClick,
+                countVM::increaseItemCount,
                 //countVM::onItemHold,
-                countVM::onCheckboxClick,
-                selectedItems.value.toList()
+                countVM::toggleSelection,
+                uiState.items,
+                //selectedItems.value.toList()
             )
         }
     }

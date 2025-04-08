@@ -45,16 +45,10 @@ fun HomeScreen(
     onItemClick: (Item) -> Unit,
     //onItemHold: (Item) -> Unit,
     onCheckboxClick: (Item) -> Unit,
-    selectedItems: List<Item>,
+    items: List<Item>,
+    //selectedItems: List<Item>,
 ) {
     val now = todaysDate()
-    val items = listOf<Item>(
-        Item(1, "T-Shirt Reserved Biały", null, 5, now, false),
-        Item(2, "Spodnie Big-Star", null, 2, now, true),
-        Item(3, "Sweter Szary", null, 0, now, false),
-        Item(4, "T-Shirt Czerwony Batman", null, 5, now, true),
-        Item(5, "Koszula w kratę czerwono-niebieska", null, 2, now, true),
-    )
 
 
     Items(
@@ -62,7 +56,7 @@ fun HomeScreen(
         onItemClick,
        // onItemHold,
         onCheckboxClick,
-        selectedItems
+        items.filter { it.isMarked }
     )
 }
 
@@ -73,8 +67,7 @@ fun ItemBox(
     itemsAvgCount: Float,
     onItemClick: (Item) -> Unit,
    // onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Item) -> Unit,
-    isSelected: Boolean
+    onCheckboxClick: (Item) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -96,7 +89,7 @@ fun ItemBox(
         ) {
             Column {
                 UsageIndicators(
-                    item = item,
+                    itemCount = item.count,
                     itemsAvgCount = itemsAvgCount.toInt())
                 Text(
                     text = item.name,
@@ -115,7 +108,7 @@ fun ItemBox(
             }
             Spacer(Modifier.weight(1F))
             Checkbox(
-                checked = isSelected,
+                checked = item.isMarked,
                 onCheckedChange = { onCheckboxClick(item) },
                 modifier = Modifier.testTag("checkbox"))
         }
@@ -124,16 +117,16 @@ fun ItemBox(
 
 
 @Composable
-fun UsageIndicators(item: Item, itemsAvgCount: Int, modifier: Modifier = Modifier) {
+fun UsageIndicators(itemCount: Int, itemsAvgCount: Int, modifier: Modifier = Modifier) {
     Row {
-        if (item.count < itemsAvgCount) {
+        if (itemCount < itemsAvgCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
         }
-        if (item.count == itemsAvgCount) {
+        if (itemCount == itemsAvgCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color(0xFFFFA500)) // Orange
         }
-        if (item.count > itemsAvgCount) {
+        if (itemCount > itemsAvgCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color(0xFFFFA500)) // Orange
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Red)
@@ -144,7 +137,7 @@ fun UsageIndicators(item: Item, itemsAvgCount: Int, modifier: Modifier = Modifie
 
 @Composable
 fun ItemDetails(
-    text: String?,
+    text: String,
     label: String
     // modifier: Modifier = Modifier
 ) {
@@ -161,7 +154,7 @@ fun ItemDetails(
         )
         // Information
         Text(
-            text = "Ubrania",  // text
+            text = text,
             style = MaterialTheme.typography.body2,
         )
 
@@ -185,14 +178,13 @@ fun Items(
         //verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 4.dp)
     ) {
-        this.items(items, key = { it.id }) {item ->
+        this.items(items, key = { it.name + Math.random() }) {item ->
             ItemBox(
                 item,
                 avgCount,
                 onItemClick,
-             //   onItemHold,
-                onCheckboxClick,
-                selectedItems.contains(item))
+                // onItemHold,
+                onCheckboxClick)
             Divider(modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 0.dp))
         }
     }
