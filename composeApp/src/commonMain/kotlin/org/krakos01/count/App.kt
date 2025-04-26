@@ -1,30 +1,48 @@
 package org.krakos01.count
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.BottomSheetScaffold
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.ListItem
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import count.composeapp.generated.resources.Res
+import count.composeapp.generated.resources.select_all
+import count.composeapp.generated.resources.sort
+import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.krakos01.count.Model.Item
+import org.krakos01.count.Screen.AddItemDialog
 import org.krakos01.count.Screen.HomeScreen
 
-@OptIn(ExperimentalMaterialApi::class)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
 fun App() {
@@ -32,36 +50,35 @@ fun App() {
     val uiState by countVM.uiState.collectAsState()
     val state = rememberBottomSheetScaffoldState()
     val scope = rememberCoroutineScope()
+    val topBarTitle by remember { mutableStateOf("Test") }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    var showAddItemDialog by remember { mutableStateOf(false) }
 
-
-    MaterialTheme {
-        BottomSheetScaffold(
-            scaffoldState = state,
-            sheetContent = {
-                // Something is wrong here - if I do this in outer scope it doesn't work
-                if (uiState.items.count { it.isMarked } > 0) {
-                    Column(Modifier.testTag("bottomSheet")) {
-                       Text(
-                            "Actions",
-                            modifier = Modifier.height(56.dp).fillMaxSize().wrapContentSize()
-                        )
-                       LazyColumn {
-                            items(5) {
-                                ListItem(
-                                    text = { Text("Item $it") },
-                                    icon = {
-                                        Icon(
-                                            Icons.Default.Favorite,
-                                            contentDescription = "Localized description"
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                   }
-                }
-            }
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            CountTopBar(
+                topBarTitle,
+                scrollBehavior,
+                onSearch = {}, //todo
+                onRevert = {}, //todo
+                onSort = {}, //todo
+                onAddItem = { showAddItemDialog = true },
+                onSelectAll = countVM::selectUnselectItems,
+                onEditItem = {}, //todo
+                onDeleteItems = countVM::removeItems,
+                onReset = countVM::resetCount,
+                selectedCount = uiState.items.filter { it.isMarked }.size,
+            ) },
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize().padding(it),
         ) {
+            if (showAddItemDialog) {
+                AddItemDialog(
+                    onDismiss = { showAddItemDialog = false },
+                    onConfirm = countVM::addItem)
+            }
             HomeScreen(
                 countVM::increaseItemCount,
                 //countVM::onItemHold,
@@ -72,6 +89,113 @@ fun App() {
         }
     }
 }
+
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CountTopBar(
+    title: String,
+    scrollBehavior: TopAppBarScrollBehavior,
+    onSearch: () -> Unit,
+    onRevert: () -> Unit,
+    onSort: () -> Unit,
+    onAddItem: () -> Unit,
+    onSelectAll: (Boolean) -> Unit,
+    onEditItem: (Item) -> Unit,
+    onDeleteItems: (List<Item>) -> Unit,
+    onReset: (List<Item>) -> Unit,
+    selectedCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    TopAppBar(
+        title = { Text(title) },
+        scrollBehavior = scrollBehavior,
+        actions = {
+            TopAppBarActions(
+                onSearch,
+                onRevert,
+                onSort = onSort,
+                onAddItem = onAddItem,
+                onSelectAll = onSelectAll,
+                onEditItem = onEditItem,
+                onDeleteItem = onDeleteItems,
+                selectedCount = selectedCount,
+                onReset = onReset,
+            )
+        }
+    )
+}
+
+@Composable
+fun TopAppBarActions(
+    onSearch: () -> Unit,
+    onRevert: () -> Unit,
+    onSort: () -> Unit,
+    onAddItem: () -> Unit,
+    onSelectAll: (Boolean) -> Unit,
+    onEditItem: (Item) -> Unit,
+    onDeleteItem: (List<Item>) -> Unit,
+    onReset: (List<Item>) -> Unit,
+    selectedCount: Int
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Row {
+        // Actions shown when no items are selected
+        if (selectedCount == 0) {
+            IconButton(onClick = onSearch) {
+                Icon(Icons.Default.Search, "Search")
+            }
+            IconButton(onClick = { onSort }) {
+                Icon(vectorResource(Res.drawable.sort), "Select all")
+            }
+
+            // More actions
+            Box {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(Icons.Default.Menu, "Dropdown menu") }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Add item") },
+                        leadingIcon = { Icon(Icons.Default.Add, "Add item") },
+                        onClick = onAddItem)
+                    DropdownMenuItem(
+                        text = { Text("Select all") },
+                        leadingIcon = { Icon(vectorResource(Res.drawable.select_all), "Select all") },
+                        onClick = {
+                            onSelectAll(true)
+                            expanded = false
+                        }) // todo: Unselect on back gesture
+
+                }
+            }
+        }
+        // Items shown when at least one item is selected
+        else {
+            IconButton(onClick = { onEditItem }) {
+                Icon(Icons.Default.Edit, "Edit item")
+            }
+            IconButton(onClick = { onDeleteItem }) {
+                Icon(Icons.Default.Delete, "Delete item")
+            }
+            IconButton(onClick = { onRevert }) {
+                Icon(Icons.Default.Refresh, "Reset count")
+            }
+
+        }
+
+    }
+}
+
+@Composable
+fun DropdownMenuItems() {
+
+}
+
 
 /*
  *  Jeśli item/-y zaznaczony/e (np. poprzez przytrzymanie) -> count++

@@ -33,10 +33,6 @@ class CountViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(CountUiState())
     val uiState: StateFlow<CountUiState> = _uiState.asStateFlow()
 
-    // Represents selected items
-    private val _selectedItems = MutableStateFlow<List<Item>>(emptyList())
-    val selectedItems: StateFlow<List<Item>> = _selectedItems.asStateFlow()
-
 
     init {
         loadData()
@@ -97,6 +93,7 @@ class CountViewModel : ViewModel() {
     }
 
 
+
     /**
      * todo: Remove
      * Select item if no other item is selected.
@@ -113,16 +110,8 @@ class CountViewModel : ViewModel() {
     /**
      * Select / Unselect item.
      */
-    fun toggleSelection(item: Item) {
-        _selectedItems.update {
-            if (it.contains(item)) {
-                it - item
-            } else {
-                it + item
-            }
-        }
-        updateItem(item) { it.copy(isMarked = !it.isMarked) }
-    }
+    fun toggleSelection(item: Item) = updateItem(item) { it.copy(isMarked = !it.isMarked) }
+
 
 
     /**
@@ -132,9 +121,9 @@ class CountViewModel : ViewModel() {
         item: Item,
         update: (Item) -> Item
     ) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                items = currentState.items.map { currentItem ->
+        _uiState.update { state ->
+            state.copy(
+                items = state.items.map { currentItem ->
                     if (currentItem == item) update(currentItem)
                     else currentItem
                 }
@@ -155,4 +144,5 @@ class CountViewModel : ViewModel() {
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
+
 }

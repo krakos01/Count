@@ -1,16 +1,19 @@
 package org.krakos01.count.Model
 
 import kotlinx.datetime.LocalDateTime
+import org.krakos01.count.Utils.nowDateTime
+import java.util.concurrent.atomic.AtomicInteger
 
 
 data class Item(
-    val id: Int,
+    val id: Int = generateId(),
     val name: String,
     val group: Group?,
-    val count: Int,
-    val dateOfLastChange: LocalDateTime,
-    val isMarked: Boolean
+    val count: Int = 0,
+    val dateOfLastChange: LocalDateTime = nowDateTime(),
+    val isMarked: Boolean = false
 ) {
+
     // More trouble than it's worth
     //
     // Compare only by id, because dateOfLastChange sometimes introduces errors and
@@ -24,8 +27,14 @@ data class Item(
     //    }
 
     companion object {
+        private val idCounter = AtomicInteger(0)
+
+        fun generateId(): Int {
+            return idCounter.incrementAndGet()
+        }
+
         val SAMPLE_ITEM = Item(
-            1,
+            0,
             "Sample Item",
             null,
             0,
