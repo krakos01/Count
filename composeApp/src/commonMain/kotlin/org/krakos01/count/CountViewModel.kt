@@ -158,10 +158,18 @@ class CountViewModel : ViewModel() {
 
 
     /**
-     * Clears the error message.
+     * Reset count for items in list.
      */
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    fun resetCount() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        _uiState.update { state ->
+            state.copy(items = state.items.map { item ->
+                if (item in selectedItems) item.copy(count = 0)
+                else item
+            })
+        }
     }
 
 }

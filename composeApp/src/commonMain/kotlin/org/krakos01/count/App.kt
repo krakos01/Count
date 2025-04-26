@@ -61,7 +61,6 @@ fun App() {
                 topBarTitle,
                 scrollBehavior,
                 onSearch = {}, //todo
-                onRevert = {}, //todo
                 onSort = {}, //todo
                 onAddItem = { showAddItemDialog = true },
                 onSelectAll = countVM::selectUnselectItems,
@@ -98,13 +97,12 @@ fun CountTopBar(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
     onSearch: () -> Unit,
-    onRevert: () -> Unit,
     onSort: () -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
     onEditItem: (Item) -> Unit,
     onDeleteItems: () -> Unit,
-    onReset: (List<Item>) -> Unit,
+    onReset: () -> Unit,
     selectedCount: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -113,8 +111,7 @@ fun CountTopBar(
         scrollBehavior = scrollBehavior,
         actions = {
             TopAppBarActions(
-                onSearch,
-                onRevert,
+                onSearch = onSearch,
                 onSort = onSort,
                 onAddItem = onAddItem,
                 onSelectAll = onSelectAll,
@@ -130,13 +127,12 @@ fun CountTopBar(
 @Composable
 fun TopAppBarActions(
     onSearch: () -> Unit,
-    onRevert: () -> Unit,
     onSort: () -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
     onEditItem: (Item) -> Unit,
     onDeleteItem: () -> Unit,
-    onReset: (List<Item>) -> Unit,
+    onReset: () -> Unit,
     selectedCount: Int
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -182,7 +178,7 @@ fun TopAppBarActions(
             IconButton(onClick = onDeleteItem) {
                 Icon(Icons.Default.Delete, "Delete item")
             }
-            IconButton(onClick = { onRevert }) {
+            IconButton(onClick = onReset) {
                 Icon(Icons.Default.Refresh, "Reset count")
             }
 
