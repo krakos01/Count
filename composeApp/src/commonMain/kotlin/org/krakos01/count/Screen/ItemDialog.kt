@@ -28,10 +28,43 @@ import androidx.compose.ui.unit.dp
 import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 
+
 @Composable
 fun AddItemDialog(
     onDismiss: () -> Unit,
     onConfirm: (Item) -> Unit
+) {
+    ItemDialog(
+        title = "Add item",
+        item = null,
+        onDismiss = onDismiss,
+        onAddItem = onConfirm
+    )
+}
+
+
+@Composable
+fun EditItemDialog(
+    item: Item,
+    onDismiss: () -> Unit,
+    onConfirm: (Item, String, Group?) -> Unit
+) {
+    ItemDialog(
+        title = "Edit item",
+        item = item,
+        onDismiss = onDismiss,
+        onEditItem = onConfirm,
+    )
+}
+
+
+@Composable
+fun ItemDialog(
+    title: String,
+    item: Item?,
+    onDismiss: () -> Unit,
+    onAddItem: (Item) -> Unit? = {},
+    onEditItem: (Item, String, Group?) -> Unit? = { _,_,_ -> }
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
@@ -39,13 +72,16 @@ fun AddItemDialog(
         var itemName by remember { mutableStateOf("") }
         var itemGroup by remember { mutableStateOf("") }
 
+        // Pre-fill fields with item data
+        if (item != null) { itemName = item.name; itemGroup = item.group?.name ?: "" }
+
         ElevatedCard(
             modifier = Modifier.padding(8.dp)
         ) {
             Column(
                 modifier = Modifier.padding(4.dp)
             ) {
-                Text("Add Item", style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.bodyLarge)
                 HorizontalDivider()
 
                 OutlinedTextField(
@@ -65,11 +101,17 @@ fun AddItemDialog(
                 )
 
                 CancelAddButtonsEqualWidth(onDismiss) {
-                    val group = Group.findByName(itemGroup)
-                    // Create new item
-                    val newItem = Item(name = itemName, group = group)
-                    // Add item
-                    onConfirm(newItem)
+                    // Find group and create item if user is adding new item
+                    if (item == null) {
+                        val group = Group.findByName(itemGroup)
+                        val newItem = Item(name = itemName, group = group)
+                        onAddItem(newItem)
+                    }
+                    // Edit item if user is editing item
+                    else {
+                        onEditItem(item, itemName, Group.findByName(itemGroup))
+                    }
+                    // Dismiss dialog
                     onDismiss()
                 }
             }

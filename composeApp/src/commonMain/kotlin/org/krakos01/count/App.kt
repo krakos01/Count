@@ -37,8 +37,8 @@ import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
 import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.krakos01.count.Model.Item
 import org.krakos01.count.Screen.AddItemDialog
+import org.krakos01.count.Screen.EditItemDialog
 import org.krakos01.count.Screen.HomeScreen
 
 
@@ -52,7 +52,8 @@ fun App() {
     val scope = rememberCoroutineScope()
     val topBarTitle by remember { mutableStateOf("Test") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    var showAddItemDialog by remember { mutableStateOf(false) }
+    var showItemDialog by remember { mutableStateOf(false) }
+    var showItemDialogTitle by remember { mutableStateOf("") }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -62,9 +63,13 @@ fun App() {
                 scrollBehavior,
                 onSearch = {}, //todo
                 onSort = {}, //todo
-                onAddItem = { showAddItemDialog = true },
+                onAddItem = {
+                    showItemDialogTitle = "Add item"
+                    showItemDialog = true },
                 onSelectAll = countVM::selectUnselectItems,
-                onEditItem = {}, //todo
+                onEditItem = {
+                    showItemDialogTitle = "Edit item"
+                    showItemDialog = true },
                 onDeleteItems = countVM::removeItems,
                 onReset = countVM::resetCount,
                 selectedCount = uiState.items.filter { it.isMarked }.size,
@@ -73,10 +78,18 @@ fun App() {
         Surface(
             modifier = Modifier.fillMaxSize().padding(it),
         ) {
-            if (showAddItemDialog) {
+            if (showItemDialog && showItemDialogTitle.contains("Add")) {
                 AddItemDialog(
-                    onDismiss = { showAddItemDialog = false },
+                    onDismiss = { showItemDialog = false },
                     onConfirm = countVM::addItem)
+            }
+            else if (showItemDialog && showItemDialogTitle.contains("Edit")) {
+                EditItemDialog(
+                    // This button is visible only when one item is selected, so we're sure
+                    // that item is not null and 'find' will find something.
+                    item = uiState.items.find { it.isMarked }!!,
+                    onDismiss = { showItemDialog = false },
+                    onConfirm = countVM::editItem)
             }
             HomeScreen(
                 countVM::increaseItemCount,
@@ -100,7 +113,7 @@ fun CountTopBar(
     onSort: () -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
-    onEditItem: (Item) -> Unit,
+    onEditItem: () -> Unit,
     onDeleteItems: () -> Unit,
     onReset: () -> Unit,
     selectedCount: Int,
@@ -130,7 +143,7 @@ fun TopAppBarActions(
     onSort: () -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
-    onEditItem: (Item) -> Unit,
+    onEditItem: () -> Unit,
     onDeleteItem: () -> Unit,
     onReset: () -> Unit,
     selectedCount: Int
@@ -144,7 +157,7 @@ fun TopAppBarActions(
                 Icon(Icons.Default.Search, "Search")
             }
             IconButton(onClick = { onSort }) {
-                Icon(vectorResource(Res.drawable.sort), "Select all")
+                Icon(vectorResource(Res.drawable.sort), "Sort")
             }
 
             // More actions
@@ -172,9 +185,17 @@ fun TopAppBarActions(
         }
         // Items shown when at least one item is selected
         else {
-            IconButton(onClick = { onEditItem }) {
-                Icon(Icons.Default.Edit, "Edit item")
+            // Edit item button if only one is selected or unselect all otherwise
+            if (selectedCount == 1) {
+                IconButton(onClick = onEditItem) {
+                    Icon(Icons.Default.Edit, "Edit item")
+                }
+            } else {
+                IconButton(onClick = { onSelectAll(false) }) {
+                    Icon(vectorResource(Res.drawable.select_all), "Select all") }
             }
+
+            // Delete and Reset buttons
             IconButton(onClick = onDeleteItem) {
                 Icon(Icons.Default.Delete, "Delete item")
             }
@@ -189,7 +210,7 @@ fun TopAppBarActions(
 
 @Composable
 fun DropdownMenuItems() {
-
+// todo
 }
 
 

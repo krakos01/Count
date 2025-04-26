@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 
 /**
@@ -112,6 +113,13 @@ class CountViewModel : ViewModel() {
      */
     fun toggleSelection(item: Item) = updateItem(item) { it.copy(isMarked = !it.isMarked) }
 
+
+    /**
+     * Edit item's name or group.
+     */
+    fun editItem(item: Item, name: String?, group: Group?) = updateItem(item) {
+        it.copy(name = name ?: it.name, group = group)
+    }
 
 
     /**
