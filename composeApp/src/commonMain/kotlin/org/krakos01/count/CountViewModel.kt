@@ -94,7 +94,7 @@ class CountViewModel : ViewModel() {
 
 
 
-    /**
+    /*
      * todo: Remove
      * Select item if no other item is selected.
      *
@@ -135,7 +135,26 @@ class CountViewModel : ViewModel() {
     /**
      * Unselect all items.
      */
-    fun unselectItems() = _selectedItems.update { emptyList() }
+    fun removeItems() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        // Remove them
+        _uiState.update { state ->
+            state.copy(items = state.items.filterNot { it in selectedItems })
+        }
+    }
+
+
+    /**
+     * Add item.
+     */
+    fun addItem(item: Item) {
+        _uiState.update { state ->
+            state.copy(items = state.items + item)
+        }
+        println("Items: ${_uiState.value.items}")
+    }
 
 
     /**

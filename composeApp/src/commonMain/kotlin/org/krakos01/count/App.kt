@@ -103,7 +103,7 @@ fun CountTopBar(
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
     onEditItem: (Item) -> Unit,
-    onDeleteItems: (List<Item>) -> Unit,
+    onDeleteItems: () -> Unit,
     onReset: (List<Item>) -> Unit,
     selectedCount: Int,
     modifier: Modifier = Modifier,
@@ -135,7 +135,7 @@ fun TopAppBarActions(
     onAddItem: () -> Unit,
     onSelectAll: (Boolean) -> Unit,
     onEditItem: (Item) -> Unit,
-    onDeleteItem: (List<Item>) -> Unit,
+    onDeleteItem: () -> Unit,
     onReset: (List<Item>) -> Unit,
     selectedCount: Int
 ) {
@@ -179,7 +179,7 @@ fun TopAppBarActions(
             IconButton(onClick = { onEditItem }) {
                 Icon(Icons.Default.Edit, "Edit item")
             }
-            IconButton(onClick = { onDeleteItem }) {
+            IconButton(onClick = onDeleteItem) {
                 Icon(Icons.Default.Delete, "Delete item")
             }
             IconButton(onClick = { onRevert }) {
