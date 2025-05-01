@@ -37,9 +37,10 @@ import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
 import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.krakos01.count.Screen.AddItemDialog
-import org.krakos01.count.Screen.EditItemDialog
-import org.krakos01.count.Screen.HomeScreen
+import org.krakos01.count.UI.AddItemDialog
+import org.krakos01.count.UI.ConfirmDialog
+import org.krakos01.count.UI.EditItemDialog
+import org.krakos01.count.UI.HomeScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +53,7 @@ fun App() {
     val scope = rememberCoroutineScope()
     val topBarTitle by remember { mutableStateOf("Test") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    var showConfirmDialog by remember { mutableStateOf(false) }
     var showItemDialog by remember { mutableStateOf(false) }
     var showItemDialogTitle by remember { mutableStateOf("") }
 
@@ -66,11 +68,11 @@ fun App() {
                 onAddItem = {
                     showItemDialogTitle = "Add item"
                     showItemDialog = true },
-                onSelectAll = countVM::selectUnselectItems,
+                onSelectAll = countVM::selectUnselectAllItems,
                 onEditItem = {
                     showItemDialogTitle = "Edit item"
                     showItemDialog = true },
-                onDeleteItems = countVM::removeItems,
+                onDeleteItems = { showConfirmDialog = true },
                 onReset = countVM::resetCount,
                 selectedCount = uiState.items.filter { it.isMarked }.size,
             ) },
@@ -90,6 +92,12 @@ fun App() {
                     item = uiState.items.find { it.isMarked }!!,
                     onDismiss = { showItemDialog = false },
                     onConfirm = countVM::editItem)
+            }
+            else if (showConfirmDialog) {
+                ConfirmDialog(
+                    title = "Delete items?",
+                    onDismiss = { showConfirmDialog = false },
+                    onConfirm = countVM::removeItems)
             }
             HomeScreen(
                 countVM::increaseItemCount,

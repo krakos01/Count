@@ -1,23 +1,23 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package org.krakos01.count.Screen
+package org.krakos01.count.UI
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,21 +75,21 @@ fun ItemDialog(
         // Pre-fill fields with item data
         if (item != null) { itemName = item.name; itemGroup = item.group?.name ?: "" }
 
-        ElevatedCard(
-            modifier = Modifier.padding(8.dp)
-        ) {
+        ElevatedCard {
             Column(
-                modifier = Modifier.padding(4.dp)
+                modifier = Modifier.padding(24.dp)
             ) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Spacer(modifier = Modifier.height(8.dp))
                 HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = itemName,
                     onValueChange = { itemName = it },
                     label = { Text("Name", style = MaterialTheme.typography.bodySmall) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
                 )
 
                 // todo: Automatically search for existing groups + add new at the bottom
@@ -97,7 +97,7 @@ fun ItemDialog(
                     value = itemGroup,
                     onValueChange = { itemGroup = it },
                     label = { Text("Group", style = MaterialTheme.typography.bodySmall) },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
                 )
 
                 CancelConfirmButtons(onDismiss) {
@@ -124,20 +124,17 @@ fun ItemDialog(
 fun CancelConfirmButtons(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.End
     ) {
-        OutlinedButton(
+        TextButton(
             onClick = onDismiss,
-            modifier = Modifier.weight(1f)
         ) {
             Text("Cancel")
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Button(
+        TextButton(
             onClick = { onConfirm(); onDismiss() }, // onDismiss hides dialog
-            modifier = Modifier.weight(1f)
         ) {
             Text("Confirm")
         }
