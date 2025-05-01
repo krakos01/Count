@@ -117,8 +117,11 @@ class CountViewModel : ViewModel() {
     /**
      * Edit item's name or group.
      */
-    fun editItem(item: Item, name: String?, group: Group?) = updateItem(item) {
-        it.copy(name = name ?: it.name, group = group)
+    fun editItem(item: Item, name: String?, group: Group?) {
+        updateItem(item) {
+            it.copy(name = name ?: it.name, group = group)
+        }
+        selectUnselectAllItems(false)
     }
 
 
@@ -141,7 +144,16 @@ class CountViewModel : ViewModel() {
 
 
     /**
-     * Unselect all items.
+     * Select / Unselect all items.
+     */
+    fun selectUnselectAllItems(select: Boolean) = _uiState.update { state ->
+        state.copy(items = state.items.map { it.copy(isMarked = select) })
+    }
+
+
+
+    /**
+     * Remove items.
      */
     fun removeItems() {
         // Find selected items
