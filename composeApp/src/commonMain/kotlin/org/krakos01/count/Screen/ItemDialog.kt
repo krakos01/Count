@@ -100,7 +100,7 @@ fun ItemDialog(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 )
 
-                CancelAddButtonsEqualWidth(onDismiss) {
+                CancelConfirmButtons(onDismiss) {
                     // Find group and create item if user is adding new item
                     if (item == null) {
                         val group = Group.findByName(itemGroup)
@@ -121,7 +121,7 @@ fun ItemDialog(
 
 
 @Composable
-fun CancelAddButtonsEqualWidth(onCancel: () -> Unit, onAdd: () -> Unit) {
+fun CancelConfirmButtons(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -129,17 +129,17 @@ fun CancelAddButtonsEqualWidth(onCancel: () -> Unit, onAdd: () -> Unit) {
         horizontalArrangement = Arrangement.End
     ) {
         OutlinedButton(
-            onClick = onCancel,
+            onClick = onDismiss,
             modifier = Modifier.weight(1f)
         ) {
             Text("Cancel")
         }
         Spacer(modifier = Modifier.width(8.dp))
         Button(
-            onClick = onAdd,
+            onClick = { onConfirm(); onDismiss() }, // onDismiss hides dialog
             modifier = Modifier.weight(1f)
         ) {
-            Text("Add")
+            Text("Confirm")
         }
     }
 }
