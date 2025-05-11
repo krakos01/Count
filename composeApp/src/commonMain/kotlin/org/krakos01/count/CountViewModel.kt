@@ -34,9 +34,13 @@ class CountViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(CountUiState())
     val uiState: StateFlow<CountUiState> = _uiState.asStateFlow()
 
+    // Copy of the UI state for reverting changes
+    private var _uiStateCopy: CountUiState
+
 
     init {
         loadData()
+        _uiStateCopy = _uiState.value
     }
 
 
@@ -90,7 +94,7 @@ class CountViewModel : ViewModel() {
      * @param item The item that was clicked.
      */
     fun increaseItemCount(item: Item) {
-       updateItem(item) { it.copy(count = it.count + 1) }
+        updateItem(item) { it.copy(count = it.count + 1) }
     }
 
 
@@ -121,7 +125,7 @@ class CountViewModel : ViewModel() {
         updateItem(item) {
             it.copy(name = name ?: it.name, group = group)
         }
-        selectUnselectAllItems(false)
+        unselectAllItems()
     }
 
 
@@ -142,14 +146,28 @@ class CountViewModel : ViewModel() {
         }
     }
 
-
     /**
-     * Select / Unselect all items.
+     * Unselect all items.
      */
-    fun selectUnselectAllItems(select: Boolean) = _uiState.update { state ->
-        state.copy(items = state.items.map { it.copy(isMarked = select) })
+    fun unselectAllItems() = _uiState.update { state ->
+        state.copy(items = state.items.map { it.copy(isMarked = false) })
     }
 
+    /**
+     * Select all items.
+     */
+    fun selectAllItems() = _uiState.update { state ->
+        state.copy(items = state.items.map { it.copy(isMarked = true) })
+    }
+
+    /**
+     * If all items are selected, unselect all. Otherwise, select all.
+     */
+    fun selectUnselectAllItems() {
+        val allSelected = _uiState.value.items.all { it.isMarked }
+
+        if (allSelected) unselectAllItems() else selectAllItems()
+    }
 
 
     /**
@@ -173,7 +191,6 @@ class CountViewModel : ViewModel() {
         _uiState.update { state ->
             state.copy(items = state.items + item)
         }
-        println("Items: ${_uiState.value.items}")
     }
 
 
@@ -190,6 +207,23 @@ class CountViewModel : ViewModel() {
                 else item
             })
         }
+    }
+
+    /**
+     * Revert changes made during current session
+     */
+    fun revertChanges() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        // Switch items values with data from _uiStateCopy
+        _uiState.update { state ->
+            state.copy(items = state.items.map { item ->
+                if (item in selectedItems) _uiStateCopy.items.find { it.id == item.id }!!
+                else item
+            })
+        }
+
     }
 
 }

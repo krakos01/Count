@@ -35,6 +35,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import count.composeapp.generated.resources.Res
 import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
+import count.composeapp.generated.resources.undo
 import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.krakos01.count.UI.AddItemDialog
@@ -74,6 +75,7 @@ fun App() {
                     showItemDialog = true },
                 onDeleteItems = { showConfirmDialog = true },
                 onReset = countVM::resetCount,
+                onRevert = countVM::revertChanges,
                 selectedCount = uiState.items.filter { it.isMarked }.size,
             ) },
     ) {
@@ -120,10 +122,11 @@ fun CountTopBar(
     onSearch: () -> Unit,
     onSort: () -> Unit,
     onAddItem: () -> Unit,
-    onSelectAll: (Boolean) -> Unit,
+    onSelectAll: () -> Unit,
     onEditItem: () -> Unit,
     onDeleteItems: () -> Unit,
     onReset: () -> Unit,
+    onRevert: () -> Unit,
     selectedCount: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -140,6 +143,7 @@ fun CountTopBar(
                 onDeleteItem = onDeleteItems,
                 selectedCount = selectedCount,
                 onReset = onReset,
+                onRevert = onRevert
             )
         }
     )
@@ -150,10 +154,11 @@ fun TopAppBarActions(
     onSearch: () -> Unit,
     onSort: () -> Unit,
     onAddItem: () -> Unit,
-    onSelectAll: (Boolean) -> Unit,
+    onSelectAll: () -> Unit,
     onEditItem: () -> Unit,
     onDeleteItem: () -> Unit,
     onReset: () -> Unit,
+    onRevert: () -> Unit,
     selectedCount: Int
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -184,33 +189,55 @@ fun TopAppBarActions(
                         text = { Text("Select all") },
                         leadingIcon = { Icon(vectorResource(Res.drawable.select_all), "Select all") },
                         onClick = {
-                            onSelectAll(true)
+                            onSelectAll()
                             expanded = false
                         }) // todo: Unselect on back gesture
-
                 }
             }
         }
-        // Items shown when at least one item is selected
+        // Actions shown when at least one item is selected
         else {
-            // Edit item button if only one is selected or unselect all otherwise
-            if (selectedCount == 1) {
-                IconButton(onClick = onEditItem) {
-                    Icon(Icons.Default.Edit, "Edit item")
+            IconButton(onClick = onRevert) {
+                Icon(vectorResource(Res.drawable.undo), "Revert changes made to selected items")
+            }
+
+            IconButton(onClick = onSelectAll) {
+                Icon(
+                    vectorResource(Res.drawable.select_all),
+                    "Select all or unselect all if all items are already selected")
+            }
+
+            // More actions
+            Box {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(Icons.Default.Menu, "Open menu") }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        leadingIcon = { Icon(Icons.Default.Edit, "Edit") },
+                        onClick = {
+                            onEditItem()
+                            expanded = false
+                        })
+                    DropdownMenuItem(
+                        text = { Text("Delete") },
+                        leadingIcon = { Icon(Icons.Default.Delete, "Delete") },
+                        onClick = {
+                            onDeleteItem()
+                            expanded = false
+                        }) // todo: Unselect on back gesture
+                    DropdownMenuItem(
+                        text = { Text("Reset count") },
+                        leadingIcon = { Icon(Icons.Default.Refresh, "Reset count") },
+                        onClick = {
+                            onReset()
+                            expanded = false
+                        })
                 }
-            } else {
-                IconButton(onClick = { onSelectAll(false) }) {
-                    Icon(vectorResource(Res.drawable.select_all), "Select all") }
             }
-
-            // Delete and Reset buttons
-            IconButton(onClick = onDeleteItem) {
-                Icon(Icons.Default.Delete, "Delete item")
-            }
-            IconButton(onClick = onReset) {
-                Icon(Icons.Default.Refresh, "Reset count")
-            }
-
         }
 
     }
