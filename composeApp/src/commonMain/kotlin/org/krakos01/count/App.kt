@@ -42,6 +42,7 @@ import org.krakos01.count.UI.AddItemDialog
 import org.krakos01.count.UI.ConfirmDialog
 import org.krakos01.count.UI.EditItemDialog
 import org.krakos01.count.UI.HomeScreen
+import org.krakos01.count.Utils.SortOrder
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,7 +66,7 @@ fun App() {
                 topBarTitle,
                 scrollBehavior,
                 onSearch = {}, //todo
-                onSort = {}, //todo
+                onSort = countVM::changeSortOrder,
                 onAddItem = {
                     showItemDialogTitle = "Add item"
                     showItemDialog = true },
@@ -120,7 +121,7 @@ fun CountTopBar(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
     onSearch: () -> Unit,
-    onSort: () -> Unit,
+    onSort: (SortOrder) -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: () -> Unit,
     onEditItem: () -> Unit,
@@ -152,7 +153,7 @@ fun CountTopBar(
 @Composable
 fun TopAppBarActions(
     onSearch: () -> Unit,
-    onSort: () -> Unit,
+    onSort: (SortOrder) -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: () -> Unit,
     onEditItem: () -> Unit,
@@ -161,25 +162,53 @@ fun TopAppBarActions(
     onRevert: () -> Unit,
     selectedCount: Int
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expandedActionsMenu by remember { mutableStateOf(false) }
+    var expandedSortMenu by remember { mutableStateOf(false) }
 
     Row {
         // Actions shown when no items are selected
         if (selectedCount == 0) {
+            // Search button
             IconButton(onClick = onSearch) {
                 Icon(Icons.Default.Search, "Search")
             }
-            IconButton(onClick = { onSort }) {
-                Icon(vectorResource(Res.drawable.sort), "Sort")
+
+            // Sort button
+            Box {
+                IconButton(onClick = {
+                    expandedSortMenu = true
+                }) {
+                    Icon(vectorResource(Res.drawable.sort), "Sort")
+                }
+                DropdownMenu(
+                    expanded = expandedSortMenu,
+                    onDismissRequest = { expandedSortMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Name (A-Z)") },
+                        onClick = { onSort(SortOrder.NAME_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Name (Z-A)") },
+                        onClick = { onSort(SortOrder.NAME_DESC) })
+                    DropdownMenuItem(
+                        text = { Text("Count (low to high)") },
+                        onClick = { onSort(SortOrder.COUNT_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Count (high to low)") },
+                        onClick = { onSort(SortOrder.COUNT_DESC) })
+                    DropdownMenuItem(
+                        text = { Text("Group") },
+                        onClick = { onSort(SortOrder.GROUP) })
+                }
             }
 
             // More actions
             Box {
-                IconButton(onClick = { expanded = true }) {
+                IconButton(onClick = { expandedActionsMenu = true }) {
                     Icon(Icons.Default.Menu, "Dropdown menu") }
                 DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
+                    expanded = expandedActionsMenu,
+                    onDismissRequest = { expandedActionsMenu = false },
                 ) {
                     DropdownMenuItem(
                         text = { Text("Add item") },
@@ -190,7 +219,7 @@ fun TopAppBarActions(
                         leadingIcon = { Icon(vectorResource(Res.drawable.select_all), "Select all") },
                         onClick = {
                             onSelectAll()
-                            expanded = false
+                            expandedActionsMenu = false
                         }) // todo: Unselect on back gesture
                 }
             }
@@ -209,32 +238,32 @@ fun TopAppBarActions(
 
             // More actions
             Box {
-                IconButton(onClick = { expanded = true }) {
+                IconButton(onClick = { expandedActionsMenu = true }) {
                     Icon(Icons.Default.Menu, "Open menu") }
                 DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
+                    expanded = expandedActionsMenu,
+                    onDismissRequest = { expandedActionsMenu = false },
                 ) {
                     DropdownMenuItem(
                         text = { Text("Edit") },
                         leadingIcon = { Icon(Icons.Default.Edit, "Edit") },
                         onClick = {
                             onEditItem()
-                            expanded = false
+                            expandedActionsMenu = false
                         })
                     DropdownMenuItem(
                         text = { Text("Delete") },
                         leadingIcon = { Icon(Icons.Default.Delete, "Delete") },
                         onClick = {
                             onDeleteItem()
-                            expanded = false
+                            expandedActionsMenu = false
                         }) // todo: Unselect on back gesture
                     DropdownMenuItem(
                         text = { Text("Reset count") },
                         leadingIcon = { Icon(Icons.Default.Refresh, "Reset count") },
                         onClick = {
                             onReset()
-                            expanded = false
+                            expandedActionsMenu = false
                         })
                 }
             }

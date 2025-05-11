@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
+import org.krakos01.count.Utils.SortOrder
+
 
 /**
  * Represents the UI state for a screen.
@@ -21,6 +23,7 @@ data class CountUiState(
     val isLoading: Boolean = false,
     val items: List<Item> = emptyList(),
     val errorMessage: String? = null,
+    val sortOrder: SortOrder = SortOrder.GROUP // todo: Change to whatever user selected previous time
 )
 
 /**
@@ -89,6 +92,23 @@ class CountViewModel : ViewModel() {
 
 
     /**
+     * Function to change sort order
+     */
+    fun changeSortOrder(newSortOrder: SortOrder) {
+        _uiState.update { currentState ->
+            val sortedItems = when (newSortOrder) {
+                SortOrder.NAME_ASC -> currentState.items.sortedBy { it.name }
+                SortOrder.NAME_DESC -> currentState.items.sortedByDescending { it.name }
+                SortOrder.COUNT_ASC -> currentState.items.sortedBy { it.count }
+                SortOrder.COUNT_DESC -> currentState.items.sortedByDescending { it.count }
+                SortOrder.GROUP -> currentState.items.sortedBy { it.group?.name }
+            }
+            currentState.copy(items = sortedItems, sortOrder = newSortOrder)
+        }
+    }
+
+
+    /**
      * Increase count on item click.
      *
      * @param item The item that was clicked.
@@ -96,7 +116,6 @@ class CountViewModel : ViewModel() {
     fun increaseItemCount(item: Item) {
         updateItem(item) { it.copy(count = it.count + 1) }
     }
-
 
 
     /*

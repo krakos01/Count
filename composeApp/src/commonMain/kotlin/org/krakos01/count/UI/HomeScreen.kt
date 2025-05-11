@@ -88,7 +88,7 @@ fun ItemBox(
                         .fillMaxWidth(0.8F)
                 ) {
                     // Item group
-                    ItemDetails(item.group.toString(), "Group")
+                    ItemDetails(item.group?.name.toString(), "Group")
                     // Item count
                     ItemDetails(item.count.toString(), "Count")
                 }
