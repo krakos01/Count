@@ -101,7 +101,8 @@ fun ItemBox(
                         .fillMaxWidth(0.8F)
                 ) {
                     // Item group
-                    ItemDetails(item.group.toString(), "Group")
+                    // todo: Fix to show group name
+                    ItemDetails(item.groupId.toString(), "Group")
                     // Item count
                     ItemDetails(item.count.toString(), "Count")
                 }

@@ -6,6 +6,6 @@ plugins {
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
-    id("androidx.room") version "2.6.1" apply false
+    alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.ksp) apply false
 }

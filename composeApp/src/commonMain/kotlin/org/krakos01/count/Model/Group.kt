@@ -1,7 +1,11 @@
 package org.krakos01.count.Model
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "groups")
 data class Group(
+    @PrimaryKey(autoGenerate = true)
     val id: Int,
-    val name: String,
-    var items: List<Item>
+    val name: String
 )

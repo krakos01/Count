@@ -1,16 +1,23 @@
 package org.krakos01.count.Model
 
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDateTime
 
-
+@Entity(tableName = "items")
 data class Item(
+    @PrimaryKey(autoGenerate = true)
     val id: Int,
     val name: String,
-    val group: Group?,
     val count: Int,
+    @ColumnInfo(name = "date_of_last_change")
     val dateOfLastChange: LocalDateTime,
-    val isMarked: Boolean
+    val groupId: Int?
 ) {
+    @Ignore
+    var isMarked: Boolean = false
     // More trouble than it's worth
     //
     // Compare only by id, because dateOfLastChange sometimes introduces errors and
@@ -23,14 +30,14 @@ data class Item(
     //        return id.hashCode()
     //    }
 
+
     companion object {
         val SAMPLE_ITEM = Item(
             1,
             "Sample Item",
-            null,
             0,
             LocalDateTime(2023, 10, 27, 10, 30),
-            false
-        )
+            null,
+        ).apply { isMarked = false }
     }
 }
