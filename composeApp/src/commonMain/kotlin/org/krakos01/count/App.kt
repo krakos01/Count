@@ -22,30 +22,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.krakos01.count.Screen.HomeScreen
+import org.koin.compose.viewmodel.koinViewModel
+import org.krakos01.count.UI.HomeScreen
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 @Preview
 fun App() {
-    val countVM = CountViewModel()
+    val countVM: CountViewModel = koinViewModel()
     val uiState by countVM.uiState.collectAsState()
-    val state = rememberBottomSheetScaffoldState()
-    val scope = rememberCoroutineScope()
-
+    val bottomSheetState = rememberBottomSheetScaffoldState()
+    val coroutineScope = rememberCoroutineScope()
 
     MaterialTheme {
         BottomSheetScaffold(
-            scaffoldState = state,
+            scaffoldState = bottomSheetState,
             sheetContent = {
                 // Something is wrong here - if I do this in outer scope it doesn't work
                 if (uiState.items.count { it.isMarked } > 0) {
                     Column(Modifier.testTag("bottomSheet")) {
-                       Text(
+                        Text(
                             "Actions",
                             modifier = Modifier.height(56.dp).fillMaxSize().wrapContentSize()
                         )
-                       LazyColumn {
+                        LazyColumn {
                             items(5) {
                                 ListItem(
                                     text = { Text("Item $it") },
@@ -58,7 +58,7 @@ fun App() {
                                 )
                             }
                         }
-                   }
+                    }
                 }
             }
         ) {
@@ -72,6 +72,9 @@ fun App() {
         }
     }
 }
+
+
+
 
 /*
  *  Jeśli item/-y zaznaczony/e (np. poprzez przytrzymanie) -> count++

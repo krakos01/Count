@@ -8,16 +8,21 @@ import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "items")
 data class Item(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int,
     val name: String,
     val count: Int,
-    @ColumnInfo(name = "date_of_last_change")
-    val dateOfLastChange: LocalDateTime,
+    @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
     val groupId: Int?
 ) {
     @Ignore
     var isMarked: Boolean = false
+    
+    fun toggleMarked(): Item {
+        return this.copy().apply { this.isMarked = !this@Item.isMarked }
+    }
+
+
+
     // More trouble than it's worth
     //
     // Compare only by id, because dateOfLastChange sometimes introduces errors and

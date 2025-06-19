@@ -1,4 +1,4 @@
-package org.krakos01.count.Screen
+package org.krakos01.count.UI
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

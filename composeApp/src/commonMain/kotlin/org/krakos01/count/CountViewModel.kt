@@ -2,89 +2,43 @@ package org.krakos01.count
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.krakos01.count.Data.ItemDao
 import org.krakos01.count.Model.Item
 
-/**
- * Represents the UI state for a screen.
- *
- * @property isLoading Indicates if data is currently being loaded.
- * @property items The list of items displayed on the screen.
- * @property errorMessage An optional error message to display.
- */
+
 data class CountUiState(
     val isLoading: Boolean = false,
     val items: List<Item> = emptyList(),
     val errorMessage: String? = null,
 )
 
-/**
- * CountViewModel is a ViewModel class responsible for managing UI-related data and state.
- *
- * It interacts with a repository (not shown in this example) to fetch and manipulate data.
- */
-class CountViewModel : ViewModel() {
+
+class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
 
     // UI state of the app
-    private val _uiState = MutableStateFlow(CountUiState())
-    val uiState: StateFlow<CountUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<CountUiState> =
+        itemDao.getAllItems()
+            .map { itemList ->
+                CountUiState(isLoading = false, items = itemList)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = CountUiState()
+            )
 
     // Represents selected items
     private val _selectedItems = MutableStateFlow<List<Item>>(emptyList())
     val selectedItems: StateFlow<List<Item>> = _selectedItems.asStateFlow()
-
-
-    init {
-        loadData()
-    }
-
-
-    /**
-     * Loads data from the repository.
-     *
-     * Updates the UI state to reflect loading, success, or error conditions.
-     */
-    fun loadData() {
-        println("Loading data...")
-
-        // Indicate that data loading has started
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-        viewModelScope.launch {
-            try {
-                // Simulate loading data from a repository (replace with your actual logic)
-                val data = fetchDataFromRepository()
-
-                // Update the UI state with the loaded data
-                _uiState.update { it.copy(isLoading = false, items = data) }
-                println("Data loaded successfully.")
-            } catch (e: Exception) {
-                // Handle errors by updating the UI state
-                _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Error loading data: ${e.message}")
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Simulates fetching data from a repository.
-     *
-     * This function is for demonstration purposes and should be replaced with actual data retrieval.
-     *
-     * @return A list of strings, representing fetched data.
-     */
-    private suspend fun fetchDataFromRepository(): List<Item> {
-        // Simulate a network call or database operation
-        //delay(2000) // Simulate a 2-second delay
-
-        return listOf(Item.SAMPLE_ITEM) // Simulate success case
-        throw Exception("Simulated network error") // Simulate error case
-    }
 
 
     /**
@@ -92,8 +46,8 @@ class CountViewModel : ViewModel() {
      *
      * @param item The item that was clicked.
      */
-    fun increaseItemCount(item: Item) {
-       updateItem(item) { it.copy(count = it.count + 1) }
+    fun increaseItemCount(item: Item) = viewModelScope.launch(Dispatchers.IO) {
+        itemDao.updateItemCount(item.id, item.count + 1)
     }
 
 
@@ -121,14 +75,15 @@ class CountViewModel : ViewModel() {
                 it + item
             }
         }
-        updateItem(item) { it.copy(isMarked = !it.isMarked) }
+      //  updateItem(item) { it.toggleMarked() }
     }
 
 
     /**
      * General function to update any property of an Item.
      */
-    fun updateItem(
+    /*
+    private fun updateItem(
         item: Item,
         update: (Item) -> Item
     ) {
@@ -142,17 +97,12 @@ class CountViewModel : ViewModel() {
         }
     }
 
+     */
+
 
     /**
      * Unselect all items.
      */
     fun unselectItems() = _selectedItems.update { emptyList() }
 
-
-    /**
-     * Clears the error message.
-     */
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
-    }
 }

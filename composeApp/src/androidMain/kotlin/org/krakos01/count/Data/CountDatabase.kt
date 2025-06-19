@@ -1,3 +1,5 @@
+@file:JvmName("CountDatabaseAndroid")
+
 package org.krakos01.count.Data
 
 import android.content.Context
