@@ -13,12 +13,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.krakos01.count.Data.ItemDao
 import org.krakos01.count.Model.Item
+import org.krakos01.count.Utils.SortOrder
+
 
 
 data class CountUiState(
     val isLoading: Boolean = false,
     val items: List<Item> = emptyList(),
     val errorMessage: String? = null,
+    val sortOrder: SortOrder = SortOrder.GROUP // todo: Change to whatever user selected previous time
 )
 
 
@@ -36,9 +39,57 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
                 initialValue = CountUiState()
             )
 
-    // Represents selected items
-    private val _selectedItems = MutableStateFlow<List<Item>>(emptyList())
-    val selectedItems: StateFlow<List<Item>> = _selectedItems.asStateFlow()
+    // Copy of the UI state for reverting changes
+    private var _uiStateCopy: CountUiState
+
+
+    init {
+        loadData()
+    }
+
+
+    /**
+     * Loads data from the repository.
+     *
+     * Updates the UI state to reflect loading, success, or error conditions.
+     */
+    fun loadData() {
+        println("Loading data...")
+
+        // Indicate that data loading has started
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            try {
+                // Simulate loading data from a repository (replace with your actual logic)
+                val data = fetchDataFromRepository()
+
+                // Update the UI state with the loaded data
+                _uiState.update { it.copy(isLoading = false, items = data) }
+                println("Data loaded successfully.")
+            } catch (e: Exception) {
+                // Handle errors by updating the UI state
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = "Error loading data: ${e.message}")
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Simulates fetching data from a repository.
+     *
+     * This function is for demonstration purposes and should be replaced with actual data retrieval.
+     *
+     * @return A list of strings, representing fetched data.
+     */
+    private suspend fun fetchDataFromRepository(): List<Item> {
+        // Simulate a network call or database operation
+        //delay(2000) // Simulate a 2-second delay
+
+        return listOf(Item.SAMPLE_ITEM) // Simulate success case
+        throw Exception("Simulated network error") // Simulate error case
+    }
 
 
     /**
@@ -51,7 +102,7 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
     }
 
 
-    /**
+    /*
      * todo: Remove
      * Select item if no other item is selected.
      *
@@ -67,15 +118,17 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
     /**
      * Select / Unselect item.
      */
-    fun toggleSelection(item: Item) {
-        _selectedItems.update {
-            if (it.contains(item)) {
-                it - item
-            } else {
-                it + item
-            }
+    fun toggleSelection(item: Item) = updateItem(item) { it.copy(isMarked = !it.isMarked) }
+
+
+    /**
+     * Edit item's name or group.
+     */
+    fun editItem(item: Item, name: String?, group: Group?) {
+        updateItem(item) {
+            it.copy(name = name ?: it.name, group = group)
         }
-      //  updateItem(item) { it.toggleMarked() }
+       // unselectAllItems()
     }
 
 
@@ -87,9 +140,9 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
         item: Item,
         update: (Item) -> Item
     ) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                items = currentState.items.map { currentItem ->
+        _uiState.update { state ->
+            state.copy(
+                items = state.items.map { currentItem ->
                     if (currentItem == item) update(currentItem)
                     else currentItem
                 }
@@ -103,6 +156,81 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
     /**
      * Unselect all items.
      */
-    fun unselectItems() = _selectedItems.update { emptyList() }
+    fun unselectAllItems() = _uiState.update { state ->
+        state.copy(items = state.items.map { it.copy(isMarked = false) })
+    }
+
+    /**
+     * Select all items.
+     */
+    fun selectAllItems() = _uiState.update { state ->
+        state.copy(items = state.items.map { it.copy(isMarked = true) })
+    }
+
+    /**
+     * If all items are selected, unselect all. Otherwise, select all.
+     */
+    fun selectUnselectAllItems() {
+        val allSelected = _uiState.value.items.all { it.isMarked }
+
+        if (allSelected) unselectAllItems() else selectAllItems()
+    }
+
+
+    /**
+     * Remove items.
+     */
+    fun removeItems() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        // Remove them
+        _uiState.update { state ->
+            state.copy(items = state.items.filterNot { it in selectedItems })
+        }
+    }
+
+
+    /**
+     * Add item.
+     */
+    fun addItem(item: Item) {
+        _uiState.update { state ->
+            state.copy(items = state.items + item)
+        }
+    }
+
+
+    /**
+     * Reset count for items in list.
+     */
+    fun resetCount() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        _uiState.update { state ->
+            state.copy(items = state.items.map { item ->
+                if (item in selectedItems) item.copy(count = 0)
+                else item
+            })
+        }
+    }
+
+    /**
+     * Revert changes made during current session
+     */
+    fun revertChanges() {
+        // Find selected items
+        val selectedItems = _uiState.value.items.filter { it.isMarked }
+
+        // Switch items values with data from _uiStateCopy
+        _uiState.update { state ->
+            state.copy(items = state.items.map { item ->
+                if (item in selectedItems) _uiStateCopy.items.find { it.id == item.id }!!
+                else item
+            })
+        }
+
+    }
 
 }

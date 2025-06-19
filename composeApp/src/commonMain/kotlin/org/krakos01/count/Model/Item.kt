@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDateTime
+import org.krakos01.count.Utils.nowDateTime
+import java.util.concurrent.atomic.AtomicInteger
 
 @Entity(tableName = "items")
 data class Item(
@@ -14,9 +16,10 @@ data class Item(
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
     val groupId: Int?
 ) {
+
     @Ignore
     var isMarked: Boolean = false
-    
+
     fun toggleMarked(): Item {
         return this.copy().apply { this.isMarked = !this@Item.isMarked }
     }

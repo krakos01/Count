@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Checkbox
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,13 +32,7 @@ import org.krakos01.count.IconUtils.Minus
 import org.krakos01.count.IconUtils.Plus
 import org.krakos01.count.Model.Item
 
-fun todaysDate(): LocalDateTime {
-    fun LocalDateTime.format() = toString().substringBefore('T')
 
-    val now = Clock.System.now()
-    val zone = TimeZone.currentSystemDefault()
-    return now.toLocalDateTime(zone)
-}
 
 @Composable
 fun HomeScreen(
@@ -48,9 +42,6 @@ fun HomeScreen(
     items: List<Item>,
     //selectedItems: List<Item>,
 ) {
-    val now = todaysDate()
-
-
     Items(
         items,
         onItemClick,
@@ -93,7 +84,7 @@ fun ItemBox(
                     itemsAvgCount = itemsAvgCount.toInt())
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.body1)
+                    style = MaterialTheme.typography.bodyLarge)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(48.dp),
                     modifier = Modifier
@@ -101,8 +92,7 @@ fun ItemBox(
                         .fillMaxWidth(0.8F)
                 ) {
                     // Item group
-                    // todo: Fix to show group name
-                    ItemDetails(item.groupId.toString(), "Group")
+                    ItemDetails(item.group?.name.toString(), "Group")
                     // Item count
                     ItemDetails(item.count.toString(), "Count")
                 }
@@ -148,7 +138,7 @@ fun ItemDetails(
         // Label
         Text(
             text = label,
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.labelSmall,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Gray
@@ -156,7 +146,7 @@ fun ItemDetails(
         // Information
         Text(
             text = text,
-            style = MaterialTheme.typography.body2,
+            style = MaterialTheme.typography.bodySmall,
         )
 
     }
@@ -174,10 +164,11 @@ fun Items(
     // Find average count of item
     val avgCount = items.map { it.count }.average().toFloat()
 
+    HorizontalDivider(Modifier.padding(8.dp, 4.dp, 8.dp, 0.dp))
     // Draw items
     LazyColumn(
         //verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(bottom = 4.dp)
+        modifier = Modifier.padding(bottom = 4.dp, top = 4.dp)
     ) {
         this.items(items, key = { it.name + Math.random() }) {item ->
             ItemBox(
@@ -186,7 +177,7 @@ fun Items(
                 onItemClick,
                 // onItemHold,
                 onCheckboxClick)
-            Divider(modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 0.dp))
+            HorizontalDivider(Modifier.padding(8.dp, 4.dp, 8.dp, 0.dp))
         }
     }
 }
@@ -204,7 +195,7 @@ fun ChangeCountButtons(
         TextButton(
             onClick = onClick,
             enabled = itemCount > 0,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colors.onSurface)
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
         ) {
             Icon(Minus, contentDescription = null)
         }
@@ -212,7 +203,7 @@ fun ChangeCountButtons(
         // Add button
         TextButton(
             onClick = onClick,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colors.onSurface)
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
         ) {
             Icon(Plus, contentDescription = null)
         }

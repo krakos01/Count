@@ -1,4 +1,4 @@
-package org.krakos01.count.IconUtils
+package org.krakos01.count.Utils
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -9,13 +9,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-val Plus: ImageVector
+val Minus: ImageVector
     get() {
-        if (_Plus != null) {
-            return _Plus!!
+        if (_Minus != null) {
+            return _Minus!!
         }
-        _Plus = ImageVector.Builder(
-            name = "Plus",
+        _Minus = ImageVector.Builder(
+            name = "Minus",
             defaultWidth = 24.dp,
             defaultHeight = 24.dp,
             viewportWidth = 24f,
@@ -32,13 +32,11 @@ val Plus: ImageVector
                 strokeLineMiter = 1.0f,
                 pathFillType = PathFillType.NonZero
             ) {
-                moveTo(12f, 4.5f)
-                verticalLineTo(19.5f)
-                moveTo(19.5f, 12f)
-                lineTo(4.5f, 12f)
+                moveTo(5f, 12f)
+                horizontalLineTo(19f)
             }
         }.build()
-        return _Plus!!
+        return _Minus!!
     }
 
-private var _Plus: ImageVector? = null
+private var _Minus: ImageVector? = null
