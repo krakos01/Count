@@ -3,102 +3,86 @@ package org.krakos01.count
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.krakos01.count.Data.ItemDao
+import org.krakos01.count.Data.ItemRepository
+import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 
 
-
 data class CountUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val items: List<Item> = emptyList(),
     val errorMessage: String? = null,
-    val sortOrder: SortOrder = SortOrder.GROUP // todo: Change to whatever user selected previous time
 )
 
 
-class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
+class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
+
+    private val _sortOrder = MutableStateFlow(SortOrder.GROUP_ASC)
 
     // UI state of the app
-    val uiState: StateFlow<CountUiState> =
-        itemDao.getAllItems()
-            .map { itemList ->
-                CountUiState(isLoading = false, items = itemList)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<CountUiState> = _sortOrder.flatMapLatest { currentSortOrder ->
+        itemRepository.getAllItemsStream(currentSortOrder)
+            .map { items ->
+                CountUiState(items = items, isLoading = false)
             }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = CountUiState()
-            )
+            .catch { throwable ->
+                // Important: Handle errors from the Flow
+                emit(CountUiState(isLoading = false, errorMessage = throwable.message))
+            }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = CountUiState(isLoading = true)
+    )
 
     // Copy of the UI state for reverting changes
-    private var _uiStateCopy: CountUiState
+    private lateinit var _uiStateCopy: CountUiState
 
+    private val _selectedItemIds = MutableStateFlow<Set<Int>>(emptySet())
+    val selectedItemIds = _selectedItemIds.asStateFlow()
+
+    private val _snackbarFlow = MutableSharedFlow<String>()
+    val snackBarFlow = _snackbarFlow.asSharedFlow()
 
     init {
-        loadData()
-    }
-
-
-    /**
-     * Loads data from the repository.
-     *
-     * Updates the UI state to reflect loading, success, or error conditions.
-     */
-    fun loadData() {
-        println("Loading data...")
-
-        // Indicate that data loading has started
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            try {
-                // Simulate loading data from a repository (replace with your actual logic)
-                val data = fetchDataFromRepository()
-
-                // Update the UI state with the loaded data
-                _uiState.update { it.copy(isLoading = false, items = data) }
-                println("Data loaded successfully.")
-            } catch (e: Exception) {
-                // Handle errors by updating the UI state
-                _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Error loading data: ${e.message}")
+            uiState
+                .filter { state -> !state.isLoading }  // Wait until items load
+                .first()
+                .let {
+                    _uiStateCopy = it.copy()
+                    println("Copy created. Items count: ${it.items.size}")
                 }
-            }
         }
     }
 
 
     /**
-     * Simulates fetching data from a repository.
-     *
-     * This function is for demonstration purposes and should be replaced with actual data retrieval.
-     *
-     * @return A list of strings, representing fetched data.
-     */
-    private suspend fun fetchDataFromRepository(): List<Item> {
-        // Simulate a network call or database operation
-        //delay(2000) // Simulate a 2-second delay
-
-        return listOf(Item.SAMPLE_ITEM) // Simulate success case
-        throw Exception("Simulated network error") // Simulate error case
-    }
-
-
-    /**
-     * Increase count on item click.
+     * Increase count on item click. Only works when no items are selected, otherwise shows toast.
      *
      * @param item The item that was clicked.
      */
     fun increaseItemCount(item: Item) = viewModelScope.launch(Dispatchers.IO) {
-        itemDao.updateItemCount(item.id, item.count + 1)
+        if (selectedItemIds.value.isEmpty())
+            itemRepository.updateItemCount(item.id, item.count + 1)
+        else showSnackBar("Unselect items first.")
     }
 
 
@@ -118,17 +102,28 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
     /**
      * Select / Unselect item.
      */
-    fun toggleSelection(item: Item) = updateItem(item) { it.copy(isMarked = !it.isMarked) }
+    fun toggleSelection(itemId: Int) {
+        _selectedItemIds.update { ids ->
+            if (ids.contains(itemId)) ids - itemId
+            else ids + itemId
+        }
+
+        // Sync with Item.isMarked
+        val item = findItemBasedOnId(itemId)
+        item!!.setMarked(_selectedItemIds.value.contains(item.id))
+    }
+
 
 
     /**
      * Edit item's name or group.
      */
-    fun editItem(item: Item, name: String?, group: Group?) {
-        updateItem(item) {
-            it.copy(name = name ?: it.name, group = group)
-        }
-       // unselectAllItems()
+    fun editItem(item: Item, name: String?, group: Group?) = viewModelScope.launch(Dispatchers.IO) {
+        if (name != null) itemRepository.updateItemName(item.id, name)
+        if (group != null) itemRepository.updateItemGroup(item.id, group.id)
+
+        // Unselect item
+        toggleSelection(item.id)
     }
 
 
@@ -152,85 +147,108 @@ class CountViewModel(private val itemDao: ItemDao) : ViewModel() {
 
      */
 
-
-    /**
-     * Unselect all items.
-     */
-    fun unselectAllItems() = _uiState.update { state ->
-        state.copy(items = state.items.map { it.copy(isMarked = false) })
-    }
-
-    /**
-     * Select all items.
-     */
-    fun selectAllItems() = _uiState.update { state ->
-        state.copy(items = state.items.map { it.copy(isMarked = true) })
-    }
-
     /**
      * If all items are selected, unselect all. Otherwise, select all.
      */
     fun selectUnselectAllItems() {
-        val allSelected = _uiState.value.items.all { it.isMarked }
-
+        val allSelected = uiState.value.items.all { it.id in selectedItemIds.value }
         if (allSelected) unselectAllItems() else selectAllItems()
+
+        // Sync with Item.isMarked
+        uiState.value.items.forEach { item ->
+            item.setMarked(!allSelected)
+        }
     }
+
+    private fun unselectAllItems() =
+        _selectedItemIds.update { emptySet() }
+
+    private fun selectAllItems() =
+        _selectedItemIds.update {
+            it.plus(uiState.value.items.map { item -> item.id })
+        }
 
 
     /**
      * Remove items.
+     * @param itemIdsToRemove The ids of the items to remove. If none are provided,
+     * the selected items will be removed.
      */
-    fun removeItems() {
-        // Find selected items
-        val selectedItems = _uiState.value.items.filter { it.isMarked }
-
-        // Remove them
-        _uiState.update { state ->
-            state.copy(items = state.items.filterNot { it in selectedItems })
+    fun removeItems(itemIdsToRemove: Set<Int> = selectedItemIds.value) {
+        // Remove selected items
+        viewModelScope.launch(Dispatchers.IO) {
+            itemIdsToRemove.forEach { id -> itemRepository.deleteItemById(id) }
         }
+
+        // Remove their ids from selectedItemIds
+        _selectedItemIds.update { it.minus(itemIdsToRemove) }
+
     }
 
 
     /**
      * Add item.
      */
-    fun addItem(item: Item) {
-        _uiState.update { state ->
-            state.copy(items = state.items + item)
-        }
+    fun addItem(item: Item) = viewModelScope.launch(Dispatchers.IO) {
+        itemRepository.insertItem(item)
     }
 
 
     /**
-     * Reset count for items in list.
+     * Reset count for selected items.
      */
     fun resetCount() {
-        // Find selected items
-        val selectedItems = _uiState.value.items.filter { it.isMarked }
-
-        _uiState.update { state ->
-            state.copy(items = state.items.map { item ->
-                if (item in selectedItems) item.copy(count = 0)
-                else item
-            })
+        viewModelScope.launch(Dispatchers.IO) {
+            selectedItemIds.value.forEach { id ->
+                itemRepository.updateItemCount(id, 0)
+                toggleSelection(id)
+            }
         }
     }
+
+
+    private fun findItemBasedOnId(id: Int, inCopy: Boolean = false): Item? {
+        return if (!inCopy) uiState.value.items.find { it.id == id }
+        else _uiStateCopy.items.find { it.id == id }
+    }
+
 
     /**
      * Revert changes made during current session
+     * todo: Warn user before reverting changes
      */
     fun revertChanges() {
-        // Find selected items
-        val selectedItems = _uiState.value.items.filter { it.isMarked }
+        viewModelScope.launch(Dispatchers.IO) {
+            selectedItemIds.value.forEach { id ->
+                // Find item with given id
+                val item = findItemBasedOnId(id, inCopy = true)
 
-        // Switch items values with data from _uiStateCopy
-        _uiState.update { state ->
-            state.copy(items = state.items.map { item ->
-                if (item in selectedItems) _uiStateCopy.items.find { it.id == item.id }!!
-                else item
-            })
+                // Delete item if not found in copy (e.g. added in current session)
+                if (item == null) {
+                    println("Item with id [$id] not found in copy. Deleting item...")
+                    removeItems(setOf(id))
+                    return@forEach
+                }
+
+                // Update database
+                itemRepository.updateItemName(id, item.name)
+                itemRepository.updateItemCount(id, item.count)
+                itemRepository.updateItemGroup(id, item.groupId)
+
+                // Unselect item
+                toggleSelection(id)
+            }
         }
-
     }
 
+
+    fun changeSortOrder(newSortOrder: SortOrder) {
+        println("Changing sort order to $newSortOrder")
+        _sortOrder.value = newSortOrder
+        println("Sort order: ${_sortOrder.value}")
+    }
+
+
+    fun showSnackBar(textToDisplay: String) =
+        viewModelScope.launch { _snackbarFlow.emit(textToDisplay) }
 }

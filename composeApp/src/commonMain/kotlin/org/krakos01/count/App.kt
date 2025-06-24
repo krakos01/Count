@@ -17,6 +17,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,6 +26,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +42,6 @@ import count.composeapp.generated.resources.undo
 import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
-import org.krakos01.count.UI.HomeScreen
 import org.krakos01.count.UI.AddItemDialog
 import org.krakos01.count.UI.ConfirmDialog
 import org.krakos01.count.UI.EditItemDialog
@@ -60,6 +62,15 @@ fun App() {
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showItemDialog by remember { mutableStateOf(false) }
     var showItemDialogTitle by remember { mutableStateOf("") }
+    val selectedItemIds by countVM.selectedItemIds.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+
+    LaunchedEffect(countVM.snackBarFlow) {
+        countVM.snackBarFlow.collect { message ->
+            snackbarHostState.showSnackbar(message, withDismissAction = true)
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -79,11 +90,12 @@ fun App() {
                 onDeleteItems = { showConfirmDialog = true },
                 onReset = countVM::resetCount,
                 onRevert = countVM::revertChanges,
-                selectedCount = uiState.items.filter { it.isMarked }.size,
+                selectedCount = selectedItemIds.size,
             ) },
-    ) {
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { paddingValues ->
         Surface(
-            modifier = Modifier.fillMaxSize().padding(it),
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
             if (showItemDialog && showItemDialogTitle.contains("Add")) {
                 AddItemDialog(
@@ -92,15 +104,15 @@ fun App() {
             }
             else if (showItemDialog && showItemDialogTitle.contains("Edit")) {
                 EditItemDialog(
-                    // This button is visible only when one item is selected, so we're sure
-                    // that item is not null and 'find' will find something.
-                    item = uiState.items.find { it.isMarked }!!,
+                    // This button is visible only when exactly one item is selected,
+                    // so we're sure that it will find it.
+                    item = uiState.items.find { it.id in selectedItemIds }!!,
                     onDismiss = { showItemDialog = false },
                     onConfirm = countVM::editItem)
             }
             else if (showConfirmDialog) {
                 ConfirmDialog(
-                    title = "Delete items?",
+                    title = "Delete selected items?",
                     onDismiss = { showConfirmDialog = false },
                     onConfirm = countVM::removeItems)
             }
@@ -199,8 +211,11 @@ fun TopAppBarActions(
                         text = { Text("Count (high to low)") },
                         onClick = { onSort(SortOrder.COUNT_DESC) })
                     DropdownMenuItem(
-                        text = { Text("Group") },
-                        onClick = { onSort(SortOrder.GROUP) })
+                        text = { Text("Group (A-Z)") },
+                        onClick = { onSort(SortOrder.GROUP_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Group (Z-A)") },
+                        onClick = { onSort(SortOrder.GROUP_DESC) })
                 }
             }
 

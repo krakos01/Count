@@ -24,12 +24,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.datetime.Clock
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import org.krakos01.count.IconUtils.Minus
-import org.krakos01.count.IconUtils.Plus
+import org.krakos01.count.Utils.Minus
+import org.krakos01.count.Utils.Plus
 import org.krakos01.count.Model.Item
 
 
@@ -38,7 +34,7 @@ import org.krakos01.count.Model.Item
 fun HomeScreen(
     onItemClick: (Item) -> Unit,
     //onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Item) -> Unit,
+    onCheckboxClick: (Int) -> Unit,
     items: List<Item>,
     //selectedItems: List<Item>,
 ) {
@@ -47,7 +43,7 @@ fun HomeScreen(
         onItemClick,
        // onItemHold,
         onCheckboxClick,
-        items.filter { it.isMarked }
+        items.filter { it.isMarked.value }
     )
 }
 
@@ -58,7 +54,7 @@ fun ItemBox(
     itemsAvgCount: Float,
     onItemClick: (Item) -> Unit,
    // onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Item) -> Unit
+    onCheckboxClick: (Int) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -92,15 +88,15 @@ fun ItemBox(
                         .fillMaxWidth(0.8F)
                 ) {
                     // Item group
-                    ItemDetails(item.group?.name.toString(), "Group")
+                    ItemDetails(item.groupId.toString(), "Group")
                     // Item count
                     ItemDetails(item.count.toString(), "Count")
                 }
             }
             Spacer(Modifier.weight(1F))
             Checkbox(
-                checked = item.isMarked,
-                onCheckedChange = { onCheckboxClick(item) },
+                checked = item.isMarked.value,
+                onCheckedChange = { onCheckboxClick(item.id) },
                 modifier = Modifier.testTag("checkbox"))
         }
     }
@@ -158,7 +154,7 @@ fun Items(
     items: List<Item>,
     onItemClick: (Item) -> Unit,
    // onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Item) -> Unit,
+    onCheckboxClick: (Int) -> Unit,
     selectedItems: List<Item>
 ) {
     // Find average count of item

@@ -2,6 +2,7 @@ package org.krakos01.count.Data
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
@@ -13,12 +14,27 @@ import org.krakos01.count.Model.Item
 @Dao
 interface ItemDao {
     // Add new item
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(item: Item)
 
     // Get all items
-    @Query("SELECT * FROM `items`")
-    fun getAllItems(): Flow<List<Item>>
+    @Query("SELECT * FROM items ORDER BY lower(name) ASC")
+    fun getAllItemsSortedByNameAsc(): Flow<List<Item>>
+
+    @Query("SELECT * FROM items ORDER BY lower(name) DESC")
+    fun getAllItemsSortedByNameDesc(): Flow<List<Item>>
+
+    @Query("SELECT * FROM items ORDER BY count ASC") // Assuming 'count' is a column name
+    fun getAllItemsSortedByCountAsc(): Flow<List<Item>>
+
+    @Query("SELECT * FROM items ORDER BY count DESC") // Assuming 'count' is a column name
+    fun getAllItemsSortedByCountDesc(): Flow<List<Item>>
+
+    @Query("SELECT * FROM items ORDER BY groupId ASC")
+    fun getAllItemsSortedByGroupAsc(): Flow<List<Item>>
+
+    @Query("SELECT * FROM items ORDER BY groupId DESC")
+    fun getAllItemsSortedByGroupDesc(): Flow<List<Item>>
 
     // Delete item based on id
     @Query("DELETE FROM `items` WHERE `id` = :id")
@@ -31,14 +47,14 @@ interface ItemDao {
 
     // Update item
     @Query("UPDATE `items` SET `name` = :name WHERE `id` = :id")
-    fun updateItemName(id: Int, name: String)
+    suspend fun updateItemName(id: Int, name: String)
 
     @Query("UPDATE `items` SET `count` = :count WHERE `id` = :id")
-    fun updateItemCount(id: Int, count: Int)
+    suspend fun updateItemCount(id: Int, count: Int)
 
     @Query("UPDATE `items` SET `date_of_last_change` = :dateOfLastChange WHERE `id` = :id")
-    fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime)
+    suspend fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime)
 
     @Query("UPDATE `items` SET `groupId` = :groupId WHERE `id` = :id")
-    fun updateItemGroup(id: Int, groupId: Int)
+    suspend fun updateItemGroup(id: Int, groupId: Int?)
 }

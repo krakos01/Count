@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
+import org.krakos01.count.Utils.nowDateTime
 
 
 @Composable
@@ -73,7 +74,7 @@ fun ItemDialog(
         var itemGroup by remember { mutableStateOf("") }
 
         // Pre-fill fields with item data
-        if (item != null) { itemName = item.name; itemGroup = item.group?.name ?: "" }
+        if (item != null) { itemName = item.name; itemGroup = item.groupId.toString() }
 
         ElevatedCard {
             Column(
@@ -104,7 +105,12 @@ fun ItemDialog(
                     // Find group and create item if user is adding new item
                     if (item == null) {
                         val group = Group.findByName(itemGroup)
-                        val newItem = Item(name = itemName, group = group)
+                        val newItem = Item(
+                            name = itemName,
+                            count = 0,
+                            dateOfLastChange = nowDateTime(),
+                            groupId = group?.id
+                        )
                         onAddItem(newItem)
                     }
                     // Edit item if user is editing item

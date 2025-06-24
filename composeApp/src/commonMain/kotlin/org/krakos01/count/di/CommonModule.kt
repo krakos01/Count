@@ -3,11 +3,11 @@ package org.krakos01.count.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
-import org.krakos01.count.Data.CountDatabase
-import org.krakos01.count.Data.ItemDao
 import org.krakos01.count.CountViewModel
+import org.krakos01.count.Data.ItemRepository
+import org.krakos01.count.Data.ItemRepositoryImpl
 
 fun commonModule(): Module = module {
-    single<ItemDao> { get<CountDatabase>().getItemDao() }
+    single<ItemRepository> { ItemRepositoryImpl(get()) }
     singleOf(::CountViewModel)
 }

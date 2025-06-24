@@ -1,29 +1,23 @@
 package org.krakos01.count.Model
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDateTime
-import org.krakos01.count.Utils.nowDateTime
-import java.util.concurrent.atomic.AtomicInteger
 
 @Entity(tableName = "items")
 data class Item(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val count: Int,
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
     val groupId: Int?
 ) {
-
     @Ignore
-    var isMarked: Boolean = false
-
-    fun toggleMarked(): Item {
-        return this.copy().apply { this.isMarked = !this@Item.isMarked }
-    }
-
+    val isMarked = mutableStateOf(false)
+    fun setMarked(marked: Boolean) { isMarked.value = marked }
 
 
     // More trouble than it's worth
@@ -46,6 +40,6 @@ data class Item(
             0,
             LocalDateTime(2023, 10, 27, 10, 30),
             null,
-        ).apply { isMarked = false }
+        ).apply { isMarked.value = mutableStateOf(false).value }
     }
 }
