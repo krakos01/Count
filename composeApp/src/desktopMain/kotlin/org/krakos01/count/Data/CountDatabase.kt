@@ -7,7 +7,7 @@ import java.io.File
 fun getDatabaseBuilder(): RoomDatabase.Builder<CountDatabase> {
     // Create the database directory if it doesn't exist
     val dataHome = System.getenv("XDG_DATA_HOME")
-        ?: (System.getProperty("user.home") + "./local/share")
+        ?: (System.getProperty("user.home") + "/.local/share")
     val dbDir = File(dataHome, "Count")
     if (!dbDir.exists()) dbDir.mkdirs()
 
