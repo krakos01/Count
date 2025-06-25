@@ -40,6 +40,6 @@ data class Item(
             0,
             LocalDateTime(2023, 10, 27, 10, 30),
             null,
-        ).apply { isMarked.value = mutableStateOf(false).value }
+        )
     }
 }
