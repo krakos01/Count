@@ -60,6 +60,7 @@ kotlin {
             implementation(kotlin("test"))
             @OptIn(ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
+            implementation(libs.kotlinx.coroutines.test.vcoroutinesversion)
         }
     }
 }
