@@ -1,0 +1,199 @@
+package org.krakos01.count.UI.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import count.composeapp.generated.resources.Res
+import count.composeapp.generated.resources.select_all
+import count.composeapp.generated.resources.sort
+import count.composeapp.generated.resources.undo
+import org.jetbrains.compose.resources.vectorResource
+import org.krakos01.count.Utils.SortOrder
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CountTopBar(
+    title: String,
+    selectedCount: Int,
+    scrollBehavior: TopAppBarScrollBehavior,
+    onSearch: () -> Unit,
+    onSort: (SortOrder) -> Unit,
+    onAddItem: () -> Unit,
+    onSelectAll: () -> Unit,
+    onEditItem: () -> Unit,
+    onDeleteItems: () -> Unit,
+    onReset: () -> Unit,
+    onRevert: () -> Unit
+) {
+    TopAppBar(
+        title = { Text(title) },
+        scrollBehavior = scrollBehavior,
+        actions = {
+            TopAppBarActions(
+                onSearch = onSearch,
+                onSort = onSort,
+                onAddItem = onAddItem,
+                onSelectAll = onSelectAll,
+                onEditItem = onEditItem,
+                onDeleteItem = onDeleteItems,
+                selectedCount = selectedCount,
+                onReset = onReset,
+                onRevert = onRevert
+            )
+        }
+    )
+}
+
+@Composable
+fun TopAppBarActions(
+    onSearch: () -> Unit,
+    onSort: (SortOrder) -> Unit,
+    onAddItem: () -> Unit,
+    onSelectAll: () -> Unit,
+    onEditItem: () -> Unit,
+    onDeleteItem: () -> Unit,
+    onReset: () -> Unit,
+    onRevert: () -> Unit,
+    selectedCount: Int
+) {
+    var expandedActionsMenu by remember { mutableStateOf(false) }
+    var expandedSortMenu by remember { mutableStateOf(false) }
+
+    Row {
+        // Actions shown when no items are selected
+        if (selectedCount == 0) {
+
+            // Search button
+            IconButton(onClick = onSearch) {
+                Icon(Icons.Default.Search, "Search")
+            }
+
+            // Sort button
+            Box {
+                IconButton(onClick = {
+                    expandedSortMenu = true
+                }) {
+                    Icon(vectorResource(Res.drawable.sort), "Sort")
+                }
+                DropdownMenu(
+                    expanded = expandedSortMenu,
+                    onDismissRequest = { expandedSortMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Name (A-Z)") },
+                        onClick = { onSort(SortOrder.NAME_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Name (Z-A)") },
+                        onClick = { onSort(SortOrder.NAME_DESC) })
+                    DropdownMenuItem(
+                        text = { Text("Count (low to high)") },
+                        onClick = { onSort(SortOrder.COUNT_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Count (high to low)") },
+                        onClick = { onSort(SortOrder.COUNT_DESC) })
+                    DropdownMenuItem(
+                        text = { Text("Group (A-Z)") },
+                        onClick = { onSort(SortOrder.GROUP_ASC) })
+                    DropdownMenuItem(
+                        text = { Text("Group (Z-A)") },
+                        onClick = { onSort(SortOrder.GROUP_DESC) })
+                }
+            }
+            // More actions
+            Box {
+                IconButton(onClick = { expandedActionsMenu = true }) {
+                    Icon(Icons.Default.Menu, "Dropdown menu") }
+
+                DropdownMenu(
+                    expanded = expandedActionsMenu,
+                    onDismissRequest = { expandedActionsMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Add item") },
+                        leadingIcon = { Icon(Icons.Default.Add, "Add item") },
+                        onClick = {
+                            onAddItem()
+                            expandedActionsMenu = false
+                        })
+                    DropdownMenuItem(
+                        text = { Text("Select all") },
+                        leadingIcon = { Icon(vectorResource(Res.drawable.select_all), "Select all") },
+                        onClick = {
+                            onSelectAll()
+                            expandedActionsMenu = false
+                        }) // todo: Unselect on back gesture
+                }
+            }
+        }
+        // Actions shown when at least one item is selected
+        else {
+            IconButton(onClick = onRevert) {
+                Icon(vectorResource(Res.drawable.undo), "Revert changes")
+            }
+
+            IconButton(onClick = onSelectAll) {
+                Icon(
+                    vectorResource(Res.drawable.select_all),
+                    "Select/Unselect all")
+            }
+
+            // More actions
+            Box {
+                IconButton(onClick = { expandedActionsMenu = true }) {
+                    Icon(Icons.Default.Menu, "Dropdown menu") }
+
+                DropdownMenu(
+                    expanded = expandedActionsMenu,
+                    onDismissRequest = { expandedActionsMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        leadingIcon = { Icon(Icons.Default.Edit, "Edit") },
+                        onClick = {
+                            onEditItem()
+                            expandedActionsMenu = false
+                        })
+                    DropdownMenuItem(
+                        text = { Text("Delete") },
+                        leadingIcon = { Icon(Icons.Default.Delete, "Delete") },
+                        onClick = {
+                            onDeleteItem()
+                            expandedActionsMenu = false
+                        }) // todo: Unselect on back gesture
+                    DropdownMenuItem(
+                        text = { Text("Reset count") },
+                        leadingIcon = { Icon(Icons.Default.Refresh, "Reset count") },
+                        onClick = {
+                            onReset()
+                            expandedActionsMenu = false
+                        })
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun DropdownMenuItems() {
+// todo
+}

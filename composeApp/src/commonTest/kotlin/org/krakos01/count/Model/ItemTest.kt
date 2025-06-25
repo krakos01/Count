@@ -30,6 +30,7 @@ class ItemTest {
     }
 
 
+    @Suppress("NewApi")
     @Test
     fun `Multiple Item instances independent isMarked state`() {
         // Create multiple Item instances, call setMarked on one, and verify that the isMarked state of other instances remains unaffected.
