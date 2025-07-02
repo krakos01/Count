@@ -99,3 +99,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Temporary .tkolin
+.kotlin/
