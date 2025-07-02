@@ -48,7 +48,7 @@ fun AddItemDialog(
 fun EditItemDialog(
     item: Item,
     onDismiss: () -> Unit,
-    onConfirm: (Item, String, Group?) -> Unit
+    onConfirm: (Item, String, String?, Group?) -> Unit
 ) {
     ItemDialog(
         title = "Edit item",
@@ -66,16 +66,21 @@ fun ItemDialog(
     item: Item?,
     onDismiss: () -> Unit,
     onAddItem: (Item) -> Unit? = {},
-    onEditItem: (Item, String, Group?) -> Unit? = { _,_,_ -> }
+    onEditItem: (Item, String, String?, Group?) -> Unit? = { _,_,_,_ -> }
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
     ) {
         var itemName by remember { mutableStateOf("") }
         var itemGroup by remember { mutableStateOf("") }
+        var itemDescription by remember { mutableStateOf("") }
 
         // Pre-fill fields with item data
-        if (item != null) { itemName = item.name; itemGroup = item.groupId.toString() }
+        if (item != null) {
+            itemName = item.name;
+            itemGroup = item.groupId.toString()
+            itemDescription = item.description ?: ""
+        }
 
         ElevatedCard {
             Column(
@@ -102,21 +107,29 @@ fun ItemDialog(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
                 )
 
+                OutlinedTextField(
+                    value = itemDescription,
+                    onValueChange = { itemDescription = it },
+                    label = { Text("Description", style = MaterialTheme.typography.bodySmall) },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+                )
+
                 CancelConfirmButtons(onDismiss) {
-                    // Find group and create item if user is adding new item
+                    // ADD ITEM: Find group and create item
                     if (item == null) {
                         val group = Group.findByName(itemGroup)
                         val newItem = Item(
                             name = itemName,
+                            description = itemDescription,
                             count = 0,
                             dateOfLastChange = nowDateTime(),
                             groupId = group?.id
                         )
                         onAddItem(newItem)
                     }
-                    // Edit item if user is editing item
+                    // EDIT ITEM
                     else {
-                        onEditItem(item, itemName, Group.findByName(itemGroup))
+                        onEditItem(item, itemName, itemDescription, Group.findByName(itemGroup))
                     }
                     // Dismiss dialog
                     onDismiss()

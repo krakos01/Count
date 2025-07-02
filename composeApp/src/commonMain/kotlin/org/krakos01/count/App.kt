@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.krakos01.count.UI.AddItemDialog
@@ -74,7 +75,7 @@ fun App() {
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Surface(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 2.dp),
         ) {
             if (showItemDialog && showItemDialogTitle.contains("Add")) {
                 AddItemDialog(
@@ -96,10 +97,10 @@ fun App() {
                     onConfirm = countVM::removeItems)
             }
             HomeScreen(
-                countVM::increaseItemCount,
-                //countVM::onItemHold,
-                countVM::toggleSelection,
-                uiState.items,
+                onItemClick = countVM::onItemClick,
+                onItemHold = countVM::onItemHold,
+                onCheckboxClick = countVM::toggleSelection,
+                items = uiState.items,
                 //selectedItems.value.toList()
             )
         }

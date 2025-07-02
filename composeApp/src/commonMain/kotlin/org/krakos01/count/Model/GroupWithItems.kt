@@ -7,7 +7,7 @@ data class GroupWithItems(
     @Embedded val group: Group,
     @Relation(
         parentColumn = "id",
-        entityColumn = "groupId"
+        entityColumn = "group_id"
     )
     val items: List<Item>
 )

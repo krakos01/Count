@@ -18,6 +18,10 @@ interface ItemDao {
     suspend fun insert(item: Item)
 
     // Get all items
+    @Query("SELECT * FROM items")
+    fun getAllItems(): Flow<List<Item>>
+
+    // Get all items
     @Query("SELECT * FROM items ORDER BY lower(name) ASC")
     fun getAllItemsSortedByNameAsc(): Flow<List<Item>>
 
@@ -30,10 +34,10 @@ interface ItemDao {
     @Query("SELECT * FROM items ORDER BY count DESC") // Assuming 'count' is a column name
     fun getAllItemsSortedByCountDesc(): Flow<List<Item>>
 
-    @Query("SELECT * FROM items ORDER BY groupId ASC")
+    @Query("SELECT * FROM items ORDER BY group_id ASC")
     fun getAllItemsSortedByGroupAsc(): Flow<List<Item>>
 
-    @Query("SELECT * FROM items ORDER BY groupId DESC")
+    @Query("SELECT * FROM items ORDER BY group_id DESC")
     fun getAllItemsSortedByGroupDesc(): Flow<List<Item>>
 
     // Delete item based on id
@@ -55,6 +59,9 @@ interface ItemDao {
     @Query("UPDATE `items` SET `date_of_last_change` = :dateOfLastChange WHERE `id` = :id")
     suspend fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime)
 
-    @Query("UPDATE `items` SET `groupId` = :groupId WHERE `id` = :id")
+    @Query("UPDATE `items` SET `group_id` = :groupId WHERE `id` = :id")
     suspend fun updateItemGroup(id: Int, groupId: Int?)
+
+    @Query("UPDATE `items` SET `description` = :description WHERE `id` = :id")
+    suspend fun updateItemDescription(id: Int, description: String?)
 }

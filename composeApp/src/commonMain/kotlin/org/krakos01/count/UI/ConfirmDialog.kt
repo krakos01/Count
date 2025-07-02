@@ -17,12 +17,11 @@ fun ConfirmDialog(
     title: String,
     description: String? = "",
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    modifier: Modifier = Modifier
+    onConfirm: () -> Unit
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = modifier
+        modifier = Modifier
     ) {
         ElevatedCard {
             Column(

@@ -22,6 +22,7 @@ import org.krakos01.count.Data.ItemRepository
 import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
+import org.krakos01.count.Utils.nowDateTime
 
 
 data class CountUiState(
@@ -79,24 +80,34 @@ class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
      *
      * @param item The item that was clicked.
      */
-    fun increaseItemCount(item: Item) = viewModelScope.launch(Dispatchers.IO) {
-        if (selectedItemIds.value.isEmpty())
+    private fun increaseItemCount(item: Item) = viewModelScope.launch(Dispatchers.IO) {
+        if (selectedItemIds.value.isEmpty()) {
             itemRepository.updateItemCount(item.id, item.count + 1)
+            itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+        }
         else showSnackBar("Unselect items first.")
     }
 
 
-    /*
-     * todo: Remove
+    /**
+     * Increase count onClick.
+     * Select onHold
+     */
+    fun onItemClick(item: Item) {
+        if (selectedItemIds.value.isEmpty()) increaseItemCount(item)
+        else toggleSelection(item.id)
+    }
+
+    /**
      * Select item if no other item is selected.
      *
      * @param item The item that was clicked.
      */
-    /*fun onItemHold(item: Item) {
-        if (_selectedItems.value.isEmpty()) {
-            _selectedItems.update { it + item }
+    fun onItemHold(item: Item) {
+        if (selectedItemIds.value.isEmpty()) {
+            toggleSelection(item.id)
         }
-    }*/
+    }
 
 
     /**
@@ -118,12 +129,23 @@ class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
     /**
      * Edit item's name or group.
      */
-    fun editItem(item: Item, name: String?, group: Group?) = viewModelScope.launch(Dispatchers.IO) {
-        if (name != null) itemRepository.updateItemName(item.id, name)
-        if (group != null) itemRepository.updateItemGroup(item.id, group.id)
+    fun editItem(item: Item, name: String?, description: String?, group: Group?) =
+        viewModelScope.launch(Dispatchers.IO) {
+            if (name != null) {
+                itemRepository.updateItemName(item.id, name)
+                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+            }
+            if (group != null) {
+                itemRepository.updateItemGroup(item.id, group.id)
+                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+            }
+            if (description != null) {
+                itemRepository.updateItemDescription(item.id, description)
+                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+            }
 
-        // Unselect item
-        toggleSelection(item.id)
+            // Unselect item
+            toggleSelection(item.id)
     }
 
 

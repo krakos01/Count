@@ -13,6 +13,7 @@ interface ItemRepository {
     suspend fun updateItemCount(id: Int, count: Int)
     suspend fun updateItemGroup(id: Int, groupId: Int?)
     suspend fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime)
+    suspend fun updateItemDescription(id: Int, description: String?)
 }
 
 class ItemRepositoryImpl(private val itemDao: ItemDao): ItemRepository {
@@ -49,6 +50,10 @@ class ItemRepositoryImpl(private val itemDao: ItemDao): ItemRepository {
 
     override suspend fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime) {
         itemDao.updateItemDateOfLastChange(id, dateOfLastChange)
+    }
+
+    override suspend fun updateItemDescription(id: Int, description: String?) {
+        itemDao.updateItemDescription(id, description)
     }
 
 }
