@@ -38,7 +38,6 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
-           // implementation(libs.material.icons.core)  (for m3 1.8.3)
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
@@ -52,6 +51,7 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.calf.file.picker)
+            implementation(libs.material.icons.core)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
