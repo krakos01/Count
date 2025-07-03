@@ -54,7 +54,7 @@ interface ItemDao {
     suspend fun updateItemName(id: Int, name: String)
 
     @Query("UPDATE `items` SET `count` = :count WHERE `id` = :id")
-    suspend fun updateItemCount(id: Int, count: Int)
+    suspend fun updateItemCount(id: Int, count: Float)
 
     @Query("UPDATE `items` SET `date_of_last_change` = :dateOfLastChange WHERE `id` = :id")
     suspend fun updateItemDateOfLastChange(id: Int, dateOfLastChange: LocalDateTime)

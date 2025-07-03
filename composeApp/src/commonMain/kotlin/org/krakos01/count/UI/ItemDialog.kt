@@ -121,7 +121,7 @@ fun ItemDialog(
                         val newItem = Item(
                             name = itemName,
                             description = itemDescription,
-                            count = 0,
+                            count = 0F,
                             dateOfLastChange = nowDateTime(),
                             groupId = group?.id
                         )

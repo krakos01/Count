@@ -103,7 +103,7 @@ fun ItemBox(
         Column() {
             UsageIndicators(
                 itemCount = item.count,
-                itemsAvgCount = itemsAvgCount.toInt())
+                itemsAvgCount = itemsAvgCount)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -175,7 +175,7 @@ fun ItemBox(
 
 
 @Composable
-fun UsageIndicators(itemCount: Int, itemsAvgCount: Int, modifier: Modifier = Modifier) {
+fun UsageIndicators(itemCount: Float, itemsAvgCount: Float, modifier: Modifier = Modifier) {
     Row {
         if (itemCount < itemsAvgCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)

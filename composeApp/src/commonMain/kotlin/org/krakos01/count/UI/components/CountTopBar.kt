@@ -29,6 +29,7 @@ import count.composeapp.generated.resources.sort
 import count.composeapp.generated.resources.undo
 import org.jetbrains.compose.resources.vectorResource
 import org.krakos01.count.Utils.SortOrder
+import java.io.InputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,7 +44,8 @@ fun CountTopBar(
     onEditItem: () -> Unit,
     onDeleteItems: () -> Unit,
     onReset: () -> Unit,
-    onRevert: () -> Unit
+    onRevert: () -> Unit,
+    onPickerLauncher: (InputStream) -> Unit
 ) {
     TopAppBar(
         title = { Text(title) },
@@ -58,7 +60,8 @@ fun CountTopBar(
                 onDeleteItem = onDeleteItems,
                 selectedCount = selectedCount,
                 onReset = onReset,
-                onRevert = onRevert
+                onRevert = onRevert,
+                onImportCsv = onPickerLauncher
             )
         }
     )
@@ -74,15 +77,24 @@ fun TopAppBarActions(
     onDeleteItem: () -> Unit,
     onReset: () -> Unit,
     onRevert: () -> Unit,
-    selectedCount: Int
+    selectedCount: Int,
+    onImportCsv: (InputStream) -> Unit
 ) {
     var expandedActionsMenu by remember { mutableStateOf(false) }
     var expandedSortMenu by remember { mutableStateOf(false) }
+    var displayPickerLauncher by remember { mutableStateOf(false) }
+
+    if (displayPickerLauncher) {
+        FilePickerSetup(
+            onFileSelected = onImportCsv,
+            onDismiss = { displayPickerLauncher = false },
+            launchPicker = true
+        )
+    }
 
     Row {
         // Actions shown when no items are selected
         if (selectedCount == 0) {
-
             // Search button
             IconButton(onClick = onSearch) {
                 Icon(Icons.Default.Search, "Search")
@@ -142,6 +154,13 @@ fun TopAppBarActions(
                             onSelectAll()
                             expandedActionsMenu = false
                         }) // todo: Unselect on back gesture
+                    DropdownMenuItem(
+                        text = { Text("Import data") },
+                        leadingIcon = { Icon(Icons.Default.Create, "Import data") },
+                        onClick = {
+                            displayPickerLauncher = true
+                            expandedActionsMenu = false
+                        })
                 }
             }
         }

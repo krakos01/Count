@@ -12,7 +12,7 @@ data class Item(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val description: String?,
-    val count: Int,
+    val count: Float,
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
     @ColumnInfo(name = "group_id")
     val groupId: Int?
@@ -40,7 +40,7 @@ data class Item(
             1,
             "Sample Item",
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-            0,
+            0F,
             LocalDateTime(2024, 10, 27, 10, 30),
             null,
         )

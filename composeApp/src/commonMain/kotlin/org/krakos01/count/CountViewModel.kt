@@ -18,11 +18,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.krakos01.count.Data.CsvRepository
 import org.krakos01.count.Data.ItemRepository
 import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 import org.krakos01.count.Utils.nowDateTime
+import java.io.InputStream
 
 
 data class CountUiState(
@@ -32,7 +34,10 @@ data class CountUiState(
 )
 
 
-class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
+class CountViewModel(
+    private val itemRepository: ItemRepository,
+    private val csvRepository: CsvRepository
+) : ViewModel() {
 
     private val _sortOrder = MutableStateFlow(SortOrder.GROUP_ASC)
 
@@ -222,7 +227,7 @@ class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
     fun resetCount() {
         viewModelScope.launch(Dispatchers.IO) {
             selectedItemIds.value.forEach { id ->
-                itemRepository.updateItemCount(id, 0)
+                itemRepository.updateItemCount(id, 0F)
                 toggleSelection(id)
             }
         }
@@ -273,4 +278,18 @@ class CountViewModel(private val itemRepository: ItemRepository) : ViewModel() {
 
     fun showSnackBar(textToDisplay: String) =
         viewModelScope.launch { _snackbarFlow.emit(textToDisplay) }
+
+
+    fun importFromCsv(inputStream: InputStream) = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val items = csvRepository.readItemsFromCsv(inputStream)
+            items.forEach { item ->
+                addItem(item)
+            }
+        } catch (e: Exception) {
+            println("Error reading CSV: ${e.message}")
+        }
+
+    }
+
 }
