@@ -110,7 +110,7 @@ fun ItemBox(
                     text = item.name,
                     style = MaterialTheme.typography.titleMedium)
 
-                if (item.group != null) {
+                if (!item.group.isNullOrBlank()) {
                     OutlinedCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {

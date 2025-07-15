@@ -98,7 +98,7 @@ fun ItemDialog(
         // Pre-fill fields with item data
         if (item != null) {
             itemName = item.name
-            itemGroup = item.group.toString()
+            itemGroup = item.group ?: ""
             itemDescription = item.description ?: ""
         }
 
