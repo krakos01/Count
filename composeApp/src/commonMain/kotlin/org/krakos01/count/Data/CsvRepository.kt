@@ -30,14 +30,13 @@ class CsvRepository {
                 .drop(if (withHeader) 1 else 0)
                 .map { line ->
                     println(line)
-                    val (name, count, description) = line.split(delimiter)
-                    println("$count, ${count.trim()}")
+                    val (groupName, count, description) = line.split(delimiter)
                     Item(
-                        name = name.trim(),
+                        name = description.trim(),
                         count = count.trim().toFloat(),
-                        description = description.trim(),
+                        description = "",
                         dateOfLastChange = now,
-                        groupId = null
+                        group = groupName
                     )
                 }.toList()
         }

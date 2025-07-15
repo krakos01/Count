@@ -26,5 +26,5 @@ fun AppAndroidPreview() {
 @Preview(showBackground = true)
 @Composable
 fun AddItemDialogPreview() {
-    AddItemDialog({},{})
+    AddItemDialog({},{}, setOf())
 }

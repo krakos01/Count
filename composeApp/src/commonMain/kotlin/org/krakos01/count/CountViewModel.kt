@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.krakos01.count.Data.CsvRepository
 import org.krakos01.count.Data.ItemRepository
-import org.krakos01.count.Model.Group
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 import org.krakos01.count.Utils.nowDateTime
@@ -134,20 +133,20 @@ class CountViewModel(
     /**
      * Edit item's name or group.
      */
-    fun editItem(item: Item, name: String?, description: String?, group: Group?) =
+    fun editItem(item: Item, name: String?, description: String?, group: String?) =
         viewModelScope.launch(Dispatchers.IO) {
             if (name != null) {
                 itemRepository.updateItemName(item.id, name)
-                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
             }
             if (group != null) {
-                itemRepository.updateItemGroup(item.id, group.id)
-                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+                itemRepository.updateItemGroup(item.id, group)
             }
             if (description != null) {
                 itemRepository.updateItemDescription(item.id, description)
-                itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
             }
+
+            // Update date of last change
+            itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
 
             // Unselect item
             toggleSelection(item.id)
@@ -260,7 +259,7 @@ class CountViewModel(
                 // Update database
                 itemRepository.updateItemName(id, item.name)
                 itemRepository.updateItemCount(id, item.count)
-                itemRepository.updateItemGroup(id, item.groupId)
+                itemRepository.updateItemGroup(id, item.group)
 
                 // Unselect item
                 toggleSelection(id)
@@ -268,17 +267,13 @@ class CountViewModel(
         }
     }
 
-
     fun changeSortOrder(newSortOrder: SortOrder) {
-        println("Changing sort order to $newSortOrder")
         _sortOrder.value = newSortOrder
-        println("Sort order: ${_sortOrder.value}")
     }
 
 
     fun showSnackBar(textToDisplay: String) =
         viewModelScope.launch { _snackbarFlow.emit(textToDisplay) }
-
 
     fun importFromCsv(inputStream: InputStream) = viewModelScope.launch(Dispatchers.IO) {
         try {
@@ -289,7 +284,6 @@ class CountViewModel(
         } catch (e: Exception) {
             println("Error reading CSV: ${e.message}")
         }
-
     }
 
 }

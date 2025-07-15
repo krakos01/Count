@@ -44,6 +44,7 @@ fun App() {
     var showItemDialogTitle by remember { mutableStateOf("") }
     val selectedItemIds by countVM.selectedItemIds.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val existingGroups = uiState.items.map { it.group }.toSet()
 
 
     LaunchedEffect(countVM.snackBarFlow) {
@@ -71,6 +72,7 @@ fun App() {
                 onDeleteItems = { showConfirmDialog = true },
                 onReset = countVM::resetCount,
                 onRevert = countVM::revertChanges,
+                onPickerLauncher = countVM::importFromCsv
             ) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
@@ -80,7 +82,9 @@ fun App() {
             if (showItemDialog && showItemDialogTitle.contains("Add")) {
                 AddItemDialog(
                     onDismiss = { showItemDialog = false },
-                    onConfirm = countVM::addItem)
+                    onConfirm = countVM::addItem,
+                    groups = existingGroups
+                )
             }
             else if (showItemDialog && showItemDialogTitle.contains("Edit")) {
                 EditItemDialog(
@@ -88,7 +92,9 @@ fun App() {
                     // so we're sure that it will find it.
                     item = uiState.items.find { it.id in selectedItemIds }!!,
                     onDismiss = { showItemDialog = false },
-                    onConfirm = countVM::editItem)
+                    onConfirm = countVM::editItem,
+                    groups = existingGroups
+                )
             }
             else if (showConfirmDialog) {
                 ConfirmDialog(

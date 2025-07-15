@@ -91,37 +91,32 @@ fun ItemBox(
             .padding(start = 6.dp, end = 4.dp, bottom = 4.dp)
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = {
-                        onItemClick(item)
-                    },
-                    onLongPress = {
-                        onItemHold(item)
-                    }
+                    onTap = { onItemClick(item) },
+                    onLongPress = { onItemHold(item) }
                 )
             }
     ) {
-        Column() {
+        Column {
             UsageIndicators(
                 itemCount = item.count,
                 itemsAvgCount = itemsAvgCount)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                val daysFromLastChange =
-                    (Clock.System.now() - item.dateOfLastChange.toInstant(TimeZone.currentSystemDefault()))
-                        .inWholeDays
+                val daysFromLastChange = (Clock.System.now() -
+                    item.dateOfLastChange.toInstant(TimeZone.currentSystemDefault())).inWholeDays
+
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium)
 
-                )
-                if (item.groupId == null) {
+                if (item.group != null) {
                     OutlinedCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             modifier = Modifier.padding(8.dp, 4.dp),
-                            text = item.groupId.toString(),
+                            text = item.group,
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -236,7 +231,10 @@ fun Items(
         //verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 4.dp, top = 4.dp)
     ) {
-        this.items(items, key = { it.name + Math.random() }) { item ->
+        this.items(
+            items = items,
+            key = { it.name + Math.random() })
+        { item ->
             ItemBox(
                 item = item,
                 itemsAvgCount = avgCount,

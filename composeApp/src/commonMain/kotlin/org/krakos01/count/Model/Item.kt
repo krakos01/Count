@@ -14,8 +14,7 @@ data class Item(
     val description: String?,
     val count: Float,
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
-    @ColumnInfo(name = "group_id")
-    val groupId: Int?
+    val group: String?
 ) {
     @Ignore
     val isMarked = mutableStateOf(false)
