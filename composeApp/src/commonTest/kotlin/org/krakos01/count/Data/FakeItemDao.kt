@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
-import org.krakos01.count.Model.GroupWithItems
 import org.krakos01.count.Model.Item
 
 class FakeItemDao : ItemDao {
@@ -19,6 +18,10 @@ class FakeItemDao : ItemDao {
             currentItems.add(item)
         }
         updateData(currentItems)
+    }
+
+    override fun getAllItems(): Flow<List<Item>> {
+        return itemsFlow
     }
 
     override fun getAllItemsSortedByNameAsc(): Flow<List<Item>> {
@@ -38,20 +41,16 @@ class FakeItemDao : ItemDao {
     }
 
     override fun getAllItemsSortedByGroupAsc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedBy { it.groupId } }
+        return itemsFlow.map { list -> list.sortedBy { it.group } }
     }
 
     override fun getAllItemsSortedByGroupDesc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedByDescending { it.groupId } }
+        return itemsFlow.map { list -> list.sortedByDescending { it.group } }
     }
 
     override suspend fun deleteItemById(id: Int) {
         currentItems.removeIf { it.id == id }
         updateData(currentItems)
-    }
-
-    override fun getGroupsWithItems(): Flow<List<GroupWithItems>> {
-        TODO("Not yet implemented")
     }
 
     override suspend fun updateItemName(id: Int, name: String) {
@@ -63,7 +62,7 @@ class FakeItemDao : ItemDao {
         }
     }
 
-    override suspend fun updateItemCount(id: Int, count: Int) {
+    override suspend fun updateItemCount(id: Int, count: Float) {
         val itemIndex = currentItems.indexOfFirst { it.id == id }
         if (itemIndex != -1) {
             val oldItem = currentItems[itemIndex]
@@ -81,11 +80,21 @@ class FakeItemDao : ItemDao {
         }
     }
 
-    override suspend fun updateItemGroup(id: Int, groupId: Int?) {
+
+    override suspend fun updateItemDescription(id: Int, description: String?) {
         val itemIndex = currentItems.indexOfFirst { it.id == id }
         if (itemIndex != -1) {
             val oldItem = currentItems[itemIndex]
-            currentItems[itemIndex] = oldItem.copy(groupId = groupId)
+            currentItems[itemIndex] = oldItem.copy(description = description)
+            updateData(currentItems)
+        }
+    }
+
+    override suspend fun updateItemGroup(id: Int, group: String?) {
+        val itemIndex = currentItems.indexOfFirst { it.id == id }
+        if (itemIndex != -1) {
+            val oldItem = currentItems[itemIndex]
+            currentItems[itemIndex] = oldItem.copy(group = group)
             updateData(currentItems)
         }
     }

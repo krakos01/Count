@@ -7,10 +7,14 @@ import java.io.InputStream
 
 
 class CsvRepository {
-    fun readItemsFromCsv(inputStream: InputStream): List<Item> {
+    fun readItemsFromCsv(
+        inputStream: InputStream,
+        delimiter: Char = ';',
+        withHeader: Boolean = true
+    ): List<Item> {
         println("Reading CSV, input stream: $inputStream")
         return try {
-            parseCsv(inputStream)
+            parseCsv(inputStream, delimiter, withHeader)
         } catch (e: Exception) {
             emptyList<Item>().also {
                 println("Error reading CSV: ${e.message}")
@@ -25,6 +29,7 @@ class CsvRepository {
     ): List<Item> {
         println("Parsing CSV, input stream: $inputStream")
         val now = nowDateTime()
+
         return BufferedReader(inputStream.reader()).use { reader ->
             reader.lineSequence()
                 .drop(if (withHeader) 1 else 0)

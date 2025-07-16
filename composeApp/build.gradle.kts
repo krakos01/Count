@@ -102,6 +102,7 @@ room {
 dependencies {
     implementation(libs.androidx.material3.android)
     implementation(libs.androidx.ui.android)
+    testImplementation(libs.junit.jupiter)
     debugImplementation(compose.uiTooling)
     androidTestImplementation(libs.androidx.ui.test.junit4.android)
     debugImplementation(libs.androidx.ui.test.manifest)

@@ -20,15 +20,17 @@ class ItemRepositoryTest {
     private val sampleItem1 = Item(
         id = 1,
         name = "Apple",
-        count = 10,
+        count = 10F,
         dateOfLastChange = LocalDateTime.now().toKotlinLocalDateTime(),
-        groupId = 0)
+        group = "",
+        description = "")
     private val sampleItem2 = Item(
         id = 2,
         name = "Banana",
-        count = 15,
+        count = 15F,
         dateOfLastChange = LocalDateTime.now().toKotlinLocalDateTime(),
-        groupId = 0)
+        group = "",
+        description = "")
 
     @BeforeTest
     fun setUp() {
@@ -82,7 +84,7 @@ class ItemRepositoryTest {
     fun updateItemModifiesItemInDao() = runTest {
         // Arrange
         fakeItemDao.insert(sampleItem1)
-        val updatedItem = sampleItem1.copy(name = "Golden Apple", count = 12)
+        val updatedItem = sampleItem1.copy(name = "Golden Apple", count = 12F)
 
         // Act
         itemRepository.updateItemName(1, updatedItem.name)
@@ -92,7 +94,7 @@ class ItemRepositoryTest {
         val itemInDao = fakeItemDao.getAllItemsSortedByNameAsc().first().first()
         assertEquals(updatedItem, itemInDao)
         assertEquals("Golden Apple", itemInDao.name)
-        assertEquals(12, itemInDao.count)
+        assertEquals(12F, itemInDao.count)
     }
 
     @Test

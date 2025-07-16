@@ -26,7 +26,8 @@ class CountTopBarTest {
                 onEditItem = { },
                 onDeleteItems = { },
                 onReset = { },
-                onRevert = { }
+                onRevert = { },
+                onPickerLauncher = { }
             )
         }
 
@@ -55,7 +56,8 @@ class CountTopBarTest {
                 onEditItem = { },
                 onDeleteItems = { },
                 onReset = { },
-                onRevert = { }
+                onRevert = { },
+                onPickerLauncher = { }
             ) }
 
             // Assert that revert button is displayed
@@ -81,7 +83,8 @@ class CountTopBarTest {
             onEditItem = { },
             onDeleteItems = { },
             onReset = { },
-            onRevert = { }
+            onRevert = { },
+            onPickerLauncher = { }
         ) }
 
         // Perform click on menu button
@@ -102,7 +105,8 @@ class CountTopBarTest {
             onEditItem = { },
             onDeleteItems = { },
             onReset = { },
-            onRevert = { }
+            onRevert = { },
+            onPickerLauncher = { }
         ) }
 
         // Perform click on menu button
@@ -123,7 +127,8 @@ class CountTopBarTest {
             onEditItem = { },
             onDeleteItems = { },
             onReset = { },
-            onRevert = { }
+            onRevert = { },
+            onPickerLauncher = { }
         ) }
 
         // Open dropdown menu
@@ -147,7 +152,8 @@ class CountTopBarTest {
             onEditItem = { },
             onDeleteItems = { },
             onReset = { },
-            onRevert = { }
+            onRevert = { },
+            onPickerLauncher = { }
         ) }
 
         // Click on sort button

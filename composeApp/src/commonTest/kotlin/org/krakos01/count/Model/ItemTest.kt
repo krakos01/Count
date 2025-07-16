@@ -8,13 +8,13 @@ import kotlin.test.Test
 class ItemTest {
 
     @Test
-    fun `isMarked default value`() {
+    fun isMarkedDefaultsToNotSet() {
         val item = SAMPLE_ITEM
         assert(!item.isMarked.value)
     }
 
     @Test
-    fun `setMarked to true`() {
+    fun setMarkedToTrue() {
         val item = SAMPLE_ITEM
         // Call setMarked(true) and then verify that isMarked.value is true.
         item.setMarked(true)
@@ -22,7 +22,7 @@ class ItemTest {
     }
 
     @Test
-    fun `setMarked to false`() {
+    fun setMarkedToFalse() {
         val item = SAMPLE_ITEM
         // Call setMarked(false) after it has been set to true, and then verify that isMarked.value is false.
         item.setMarked(false)
@@ -32,10 +32,10 @@ class ItemTest {
 
     @Suppress("NewApi")
     @Test
-    fun `Multiple Item instances independent isMarked state`() {
+    fun multipleItemInstancesIndependentIsMarkedState() {
         // Create multiple Item instances, call setMarked on one, and verify that the isMarked state of other instances remains unaffected.
-        val item1 = Item(0, "item1", 0, LocalDateTime.now().toKotlinLocalDateTime(), 0)
-        val item2 = Item(1, "item1", 0, LocalDateTime.now().toKotlinLocalDateTime(), 0)
+        val item1 = Item(0, "item1", "", 0F, LocalDateTime.now().toKotlinLocalDateTime(), group = "" )
+        val item2 = Item(1, "item1", "", 0F, LocalDateTime.now().toKotlinLocalDateTime(), group = "" )
 
         item1.setMarked(true)
         assert(item1.isMarked.value)
