@@ -202,30 +202,8 @@ class CountViewModel(
             // Update date of last change
             itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
 
-            // Unselect item // todo: Niepotrzebne?
-            toggleSelection(item.id)
     }
 
-
-    /**
-     * General function to update any property of an Item.
-     */
-    /*
-    private fun updateItem(
-        item: Item,
-        update: (Item) -> Item
-    ) {
-        _uiState.update { state ->
-            state.copy(
-                items = state.items.map { currentItem ->
-                    if (currentItem == item) update(currentItem)
-                    else currentItem
-                }
-            )
-        }
-    }
-
-     */
 
     /**
      * If all items are selected, unselect all. Otherwise, select all.
@@ -247,15 +225,6 @@ class CountViewModel(
             item?.setMarked(!allCurrentlyDisplayedSelected)
         }
     }
-
-    private fun unselectAllItems() =
-        _selectedItemIds.update { emptySet() }
-
-    private fun selectAllItems() =
-        _selectedItemIds.update {
-            it.plus(uiState.value.items.map { item -> item.id })
-        }
-
 
     /**
      * Remove items.

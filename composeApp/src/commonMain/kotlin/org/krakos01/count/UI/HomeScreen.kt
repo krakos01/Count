@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -24,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -39,8 +37,6 @@ import kotlinx.datetime.toInstant
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.Hourglass
-import org.krakos01.count.Utils.Minus
-import org.krakos01.count.Utils.Plus
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -52,7 +48,6 @@ fun ItemBoxPreview() {
             Item.SAMPLE_ITEM,
             10F,
             onItemClick = {},
-            onCheckboxClick = {},
             onItemHold = {}
         )
     }
@@ -67,7 +62,6 @@ fun HomeScreenPreview() {
         HomeScreen(
             onItemClick = {},
             onItemHold = {},
-            onCheckboxClick = {},
             items = listOf(Item.SAMPLE_ITEM, Item.SAMPLE_ITEM),
             allGroups = setOf("A", "B"),
             activeFilters = emptyList<String>(),
@@ -80,12 +74,10 @@ fun HomeScreenPreview() {
 fun HomeScreen(
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Int) -> Unit,
     onChip: (String) -> Unit,
     activeFilters: List<String>?,
     items: List<Item>,
     allGroups: Set<String>
-    //selectedItems: List<Item>,
 ) {
     Column {
         FilterChips(
@@ -96,9 +88,7 @@ fun HomeScreen(
         Items(
             items = items,
             onItemClick = onItemClick,
-            onItemHold = onItemHold,
-            onCheckboxClick = onCheckboxClick,
-            selectedItems = items.filter { it.isMarked.value }
+            onItemHold = onItemHold
         )
     }
 }
@@ -110,8 +100,7 @@ fun ItemBox(
     item: Item,
     thirdOfCount: Float,
     onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Int) -> Unit
+    onItemHold: (Item) -> Unit
 ) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(MaterialTheme.colorScheme.onSurface, Color(0xFF0000AA)))
@@ -170,12 +159,6 @@ fun ItemBox(
                         )
                     }
                 }
-                /*
-                Spacer(Modifier.weight(1F))
-                Checkbox(
-                    checked = item.isMarked.value,
-                    onCheckedChange = { onCheckboxClick(item.id) },
-                    modifier = Modifier.testTag("checkbox"))*/
             }
             Row(
                 modifier = Modifier.padding(top = 4.dp),
@@ -185,12 +168,6 @@ fun ItemBox(
 
                 // Item group
                 ItemDetails(item.description ?: "", "Description", Modifier.weight(3F))
-                Spacer(Modifier.weight(1F))
-                // Days from last change
-                /*ItemDetails(
-                    text = if (daysFromLastChange > 365) "1 year +" else "$daysFromLastChange days ago",
-                    label = "Last change",
-                    modifier = Modifier.weight(2F))*/
                 Spacer(Modifier.weight(1F))
                 // Item count
                 ItemDetails(item.count.toString(), "Count", Modifier.weight(1F))
@@ -252,9 +229,7 @@ fun ItemDetails(
 fun Items(
     items: List<Item>,
     onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit,
-    onCheckboxClick: (Int) -> Unit,
-    selectedItems: List<Item>
+    onItemHold: (Item) -> Unit
 ) {
     // Find average count of item
     val thirdOfCount = items.maxOfOrNull { it.count }?.div(3F) ?: 0F
@@ -273,7 +248,6 @@ fun Items(
                 thirdOfCount = thirdOfCount,
                 onItemClick = onItemClick,
                 onItemHold = onItemHold,
-                onCheckboxClick = onCheckboxClick
             )
             HorizontalDivider(
                 Modifier.padding(horizontal = 6.dp),
@@ -307,32 +281,3 @@ fun FilterChips(
         }
     }
 }
-
-
-@Composable
-fun ChangeCountButtons(
-    onClick: () -> Unit,
-    itemCount: Int,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier, horizontalArrangement = Arrangement.Center) {
-        // Subtract button
-        TextButton(
-            onClick = onClick,
-            enabled = itemCount > 0,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-        ) {
-            Icon(Minus, contentDescription = null)
-        }
-
-        // Add button
-        TextButton(
-            onClick = onClick,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
-        ) {
-            Icon(Plus, contentDescription = null)
-        }
-    }
-}
-
-

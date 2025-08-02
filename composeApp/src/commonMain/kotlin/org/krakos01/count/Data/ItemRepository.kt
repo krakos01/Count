@@ -3,7 +3,6 @@ package org.krakos01.count.Data
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import org.krakos01.count.Model.Item
-import org.krakos01.count.Utils.SortOrder
 
 interface ItemRepository {
     fun getAllItemsStream(): Flow<List<Item>>

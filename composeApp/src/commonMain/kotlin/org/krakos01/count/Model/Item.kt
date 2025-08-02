@@ -21,19 +21,6 @@ data class Item(
     fun setMarked(marked: Boolean) { isMarked.value = marked }
 
 
-    // More trouble than it's worth
-    //
-    // Compare only by id, because dateOfLastChange sometimes introduces errors and
-    // we assume that id is unique.
-    //    override fun equals(other: Any?): Boolean {
-    //        return other is Item && other.id == id
-    //    }
-    //
-    //    override fun hashCode(): Int {
-    //        return id.hashCode()
-    //    }
-
-
     companion object {
         val SAMPLE_ITEM = Item(
             1,
@@ -41,7 +28,7 @@ data class Item(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
             0F,
             LocalDateTime(2024, 10, 27, 10, 30),
-            null,
+            "Bluzka",
         )
     }
 }

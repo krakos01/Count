@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.nowDateTime
-import java.util.SortedSet
 
 
 @Composable
@@ -121,6 +120,7 @@ fun ItemDialog(
 
 
                 var query by rememberSaveable { mutableStateOf(itemGroup) }
+
                 val filteredGroups by remember {
                     derivedStateOf {
                         if (query.isEmpty()) { groups.toSet() }

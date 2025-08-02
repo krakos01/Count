@@ -8,14 +8,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -35,8 +33,6 @@ import org.krakos01.count.UI.components.CountTopBar
 fun App() {
     val countVM: CountViewModel = koinViewModel()
     val uiState by countVM.uiState.collectAsState()
-    val state = rememberBottomSheetScaffoldState()
-    val scope = rememberCoroutineScope()
     val topBarTitle by remember { mutableStateOf("Test") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showConfirmDialog by remember { mutableStateOf(false) }
@@ -107,37 +103,11 @@ fun App() {
             HomeScreen(
                 onItemClick = countVM::onItemClick,
                 onItemHold = countVM::onItemHold,
-                onCheckboxClick = countVM::toggleSelection,
                 items = uiState.items,
                 onChip = countVM::toggleGroupInFilter,
                 activeFilters = activeFilter,
-                allGroups = countVM.allGroups,
-                //selectedItems.value.toList()
+                allGroups = countVM.allGroups
             )
         }
     }
 }
-
-
-
-
-
-
-/*
- *  Jeśli item/-y zaznaczony/e (np. poprzez przytrzymanie) -> count++
- *  Jeśli nic nie zaznaczone -> Co dodać? Item / Group
- *  Jeśli itemy zaznaczone i FAB przytrzymany -> Dodać czy odjąć? (count++/--)
- *  Zawsze można cofnąć zmianę (pojawi się ikonka przy fab), jeśli nie zostanie cofnięta, np.
- *  zaznaczjąc inny item, albo klikając na FAB, to zmiana zostaje zatwierdzona.
-
-
-@Composable
-fun FAB() {
-    FloatingActionButton(
-        onClick = {},
-        backgroundColor = MaterialTheme.colors.primary
-    ) {
-        Icon(Plus, null)
-    }
-}
-*/
