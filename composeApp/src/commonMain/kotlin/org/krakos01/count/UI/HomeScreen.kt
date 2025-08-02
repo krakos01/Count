@@ -1,18 +1,23 @@
 package org.krakos01.count.UI
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +44,7 @@ import org.krakos01.count.Utils.Plus
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-@Preview()
+@Preview
 @Composable
 fun ItemBoxPreview() {
     Surface {
@@ -53,21 +58,49 @@ fun ItemBoxPreview() {
     }
 }
 
+@Preview
+@Composable
+fun HomeScreenPreview() {
+    Surface(
+        Modifier.background(Color.White)
+    ) {
+        HomeScreen(
+            onItemClick = {},
+            onItemHold = {},
+            onCheckboxClick = {},
+            items = listOf(Item.SAMPLE_ITEM, Item.SAMPLE_ITEM),
+            allGroups = setOf("A", "B"),
+            activeFilters = emptyList<String>(),
+            onChip = {}
+        )
+    }
+}
+
 @Composable
 fun HomeScreen(
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
     onCheckboxClick: (Int) -> Unit,
+    onChip: (String) -> Unit,
+    activeFilters: List<String>?,
     items: List<Item>,
+    allGroups: Set<String>
     //selectedItems: List<Item>,
 ) {
-    Items(
-        items = items,
-        onItemClick = onItemClick,
-        onItemHold = onItemHold,
-        onCheckboxClick = onCheckboxClick,
-        selectedItems = items.filter { it.isMarked.value }
-    )
+    Column {
+        FilterChips(
+            groups = allGroups,
+            activeFilters = activeFilters,
+            onClick = onChip
+        )
+        Items(
+            items = items,
+            onItemClick = onItemClick,
+            onItemHold = onItemHold,
+            onCheckboxClick = onCheckboxClick,
+            selectedItems = items.filter { it.isMarked.value }
+        )
+    }
 }
 
 
@@ -75,7 +108,7 @@ fun HomeScreen(
 @Composable
 fun ItemBox(
     item: Item,
-    itemsAvgCount: Float,
+    thirdOfCount: Float,
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
     onCheckboxClick: (Int) -> Unit
@@ -99,7 +132,7 @@ fun ItemBox(
         Column {
             UsageIndicators(
                 itemCount = item.count,
-                itemsAvgCount = itemsAvgCount)
+                thirdOfCount = thirdOfCount)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -170,16 +203,16 @@ fun ItemBox(
 
 
 @Composable
-fun UsageIndicators(itemCount: Float, itemsAvgCount: Float, modifier: Modifier = Modifier) {
+fun UsageIndicators(itemCount: Float, thirdOfCount: Float) {
     Row {
-        if (itemCount < itemsAvgCount) {
+        if (itemCount <= thirdOfCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
         }
-        if (itemCount == itemsAvgCount) {
+        else if (itemCount <= 2 * thirdOfCount) {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color(0xFFFFA500)) // Orange
         }
-        if (itemCount > itemsAvgCount) {
+        else {
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Green)
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color(0xFFFFA500)) // Orange
             Text(text = "•", fontWeight = FontWeight.Bold, color = Color.Red)
@@ -224,7 +257,7 @@ fun Items(
     selectedItems: List<Item>
 ) {
     // Find average count of item
-    val avgCount = items.map { it.count }.average().toFloat()
+    val thirdOfCount = items.maxOfOrNull { it.count }?.div(3F) ?: 0F
 
     // Draw items
     LazyColumn(
@@ -237,7 +270,7 @@ fun Items(
         { item ->
             ItemBox(
                 item = item,
-                itemsAvgCount = avgCount,
+                thirdOfCount = thirdOfCount,
                 onItemClick = onItemClick,
                 onItemHold = onItemHold,
                 onCheckboxClick = onCheckboxClick
@@ -252,6 +285,28 @@ fun Items(
     }
 }
 
+
+@Composable
+fun FilterChips(
+    groups: Set<String?>,
+    activeFilters: List<String>?,
+    onClick: (String) -> Unit
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        items(groups.toList()) { group ->
+            if (group == null) return@items
+            FilterChip(
+                selected = activeFilters?.contains(group) ?: false,
+                onClick = { onClick(group) },
+                label = { Text(group) }
+            )
+        }
+    }
+}
 
 
 @Composable

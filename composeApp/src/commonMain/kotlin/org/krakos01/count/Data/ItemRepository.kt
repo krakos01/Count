@@ -6,7 +6,7 @@ import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 
 interface ItemRepository {
-    fun getAllItemsStream(sortOrder: SortOrder = SortOrder.NAME_ASC): Flow<List<Item>>
+    fun getAllItemsStream(): Flow<List<Item>>
     suspend fun deleteItemById(id: Int)
     suspend fun insertItem(item: Item)
     suspend fun updateItemName(id: Int, name: String)
@@ -17,16 +17,9 @@ interface ItemRepository {
 }
 
 class ItemRepositoryImpl(private val itemDao: ItemDao): ItemRepository {
-    override fun getAllItemsStream(sortOrder: SortOrder): Flow<List<Item>> {
-        return when (sortOrder) {
-            SortOrder.NAME_ASC -> itemDao.getAllItemsSortedByNameAsc()
-            SortOrder.NAME_DESC -> itemDao.getAllItemsSortedByNameDesc()
-            SortOrder.COUNT_ASC -> itemDao.getAllItemsSortedByCountAsc()
-            SortOrder.COUNT_DESC -> itemDao.getAllItemsSortedByCountDesc()
-            SortOrder.GROUP_ASC -> itemDao.getAllItemsSortedByGroupAsc()
-            SortOrder.GROUP_DESC -> itemDao.getAllItemsSortedByGroupDesc()
-        }
-    }
+
+    override fun getAllItemsStream(): Flow<List<Item>> = itemDao.getAllItems()
+
 
     override suspend fun deleteItemById(id: Int) {
         itemDao.deleteItemById(id)

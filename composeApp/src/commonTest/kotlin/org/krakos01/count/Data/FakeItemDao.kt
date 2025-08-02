@@ -24,29 +24,6 @@ class FakeItemDao : ItemDao {
         return itemsFlow
     }
 
-    override fun getAllItemsSortedByNameAsc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedBy { it.name } }
-    }
-
-    override fun getAllItemsSortedByNameDesc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedByDescending { it.name } }
-    }
-
-    override fun getAllItemsSortedByCountAsc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedBy { it.count } }
-    }
-
-    override fun getAllItemsSortedByCountDesc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedByDescending { it.count } }
-    }
-
-    override fun getAllItemsSortedByGroupAsc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedBy { it.group } }
-    }
-
-    override fun getAllItemsSortedByGroupDesc(): Flow<List<Item>> {
-        return itemsFlow.map { list -> list.sortedByDescending { it.group } }
-    }
 
     override suspend fun deleteItemById(id: Int) {
         currentItems.removeIf { it.id == id }

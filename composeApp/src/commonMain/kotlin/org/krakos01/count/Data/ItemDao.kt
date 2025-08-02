@@ -19,25 +19,6 @@ interface ItemDao {
     @Query("SELECT * FROM items")
     fun getAllItems(): Flow<List<Item>>
 
-    // Get all items
-    @Query("SELECT * FROM items ORDER BY lower(name) ASC")
-    fun getAllItemsSortedByNameAsc(): Flow<List<Item>>
-
-    @Query("SELECT * FROM items ORDER BY lower(name) DESC")
-    fun getAllItemsSortedByNameDesc(): Flow<List<Item>>
-
-    @Query("SELECT * FROM items ORDER BY count ASC") // Assuming 'count' is a column name
-    fun getAllItemsSortedByCountAsc(): Flow<List<Item>>
-
-    @Query("SELECT * FROM items ORDER BY count DESC") // Assuming 'count' is a column name
-    fun getAllItemsSortedByCountDesc(): Flow<List<Item>>
-
-    @Query("SELECT * FROM items ORDER BY `group` ASC")
-    fun getAllItemsSortedByGroupAsc(): Flow<List<Item>>
-
-    @Query("SELECT * FROM items ORDER BY `group` DESC")
-    fun getAllItemsSortedByGroupDesc(): Flow<List<Item>>
-
     // Delete item based on id
     @Query("DELETE FROM `items` WHERE `id` = :id")
     suspend fun deleteItemById(id: Int)
