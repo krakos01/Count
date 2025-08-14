@@ -106,7 +106,7 @@ fun App() {
                 items = uiState.items,
                 onChip = countVM::toggleGroupInFilter,
                 activeFilters = activeFilter,
-                allGroups = countVM.allGroups
+                allGroups = countVM.allGroups.collectAsState().value
             )
         }
     }

@@ -107,20 +107,19 @@ class CountViewModel(
     private val _snackbarFlow = MutableSharedFlow<String>()
     val snackBarFlow = _snackbarFlow.asSharedFlow()
 
-    var allGroups: Set<String> = setOf()
+    private val _allGroups = MutableStateFlow<Set<String>>(emptySet())
+    val allGroups = _allGroups.asStateFlow()
 
     init {
         viewModelScope.launch {
-            // Get all groups
-            allGroups = allItemsSource
-                .map { items -> items.mapNotNull { it.group }.toSet() }
-                .stateIn(
-                    viewModelScope,
-                    SharingStarted.WhileSubscribed(5000),
-                    emptySet()
-                )
-                .value
+            // Collect from allItemsSource and update _allGroups
+            allItemsSource.collect { items ->
+                val groups = items.mapNotNull { it.group }.toSet()
+                _allGroups.value = groups
+            }
+        }
 
+        viewModelScope.launch {
             allItemsSource
                 .filter { !uiState.value.isLoading }
                 .first()
@@ -128,9 +127,9 @@ class CountViewModel(
                     initialItemsSnapshot = initialItems.map { it.copy() }
                     println("Initial items copy created. Count: ${initialItemsSnapshot.count()}")
                 }
-
         }
     }
+
 
 
     /**
