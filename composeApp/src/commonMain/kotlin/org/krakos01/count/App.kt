@@ -14,17 +14,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.krakos01.count.Data.datastore.UserPreferenceRepository
 import org.krakos01.count.UI.AddItemDialog
 import org.krakos01.count.UI.ConfirmDialog
 import org.krakos01.count.UI.EditItemDialog
 import org.krakos01.count.UI.HomeScreen
 import org.krakos01.count.UI.components.CountTopBar
+import org.krakos01.count.UI.theme.ThemeSettingOption
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,6 +46,10 @@ fun App() {
     val selectedItemIds by countVM.selectedItemIds.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val existingGroups = uiState.items.map { it.group }.toSet()
+    val userPreferenceRepository: UserPreferenceRepository = koinInject()
+    val scope = rememberCoroutineScope()
+    val currentTheme by
+        userPreferenceRepository.themeSetting.collectAsState(initial = ThemeSettingOption.LIGHT)
 
 
     LaunchedEffect(countVM.snackBarFlow) {
@@ -55,20 +64,39 @@ fun App() {
             CountTopBar(
                 title = topBarTitle,
                 selectedCount = selectedItemIds.size,
+                darkModeOn = when (currentTheme) {
+                    ThemeSettingOption.LIGHT -> false
+                    ThemeSettingOption.DARK -> true
+                },
                 scrollBehavior = scrollBehavior,
                 onSearch = {}, //todo
                 onSort = countVM::changeSortOrder,
                 onAddItem = {
                     showItemDialogTitle = "Add item"
-                    showItemDialog = true },
+                    showItemDialog = true
+                },
                 onSelectAll = countVM::selectUnselectAllItems,
                 onEditItem = {
                     showItemDialogTitle = "Edit item"
-                    showItemDialog = true },
+                    showItemDialog = true
+                },
                 onDeleteItems = { showConfirmDialog = true },
                 onReset = countVM::resetCount,
                 onRevert = countVM::revertChanges,
-                onPickerLauncher = countVM::importFromCsv
+                onPickerLauncher = countVM::importFromCsv,
+                onThemeChange = {
+                    scope.launch {
+                        when (currentTheme) {
+                            ThemeSettingOption.LIGHT -> userPreferenceRepository.setThemeSetting(
+                                ThemeSettingOption.DARK
+                            )
+
+                            ThemeSettingOption.DARK -> userPreferenceRepository.setThemeSetting(
+                                ThemeSettingOption.LIGHT
+                            )
+                        }
+                    }
+                }
             ) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->

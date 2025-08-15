@@ -28,6 +28,8 @@ import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
 import count.composeapp.generated.resources.undo
 import org.jetbrains.compose.resources.vectorResource
+import org.krakos01.count.Utils.Dark_mode
+import org.krakos01.count.Utils.Light_mode
 import org.krakos01.count.Utils.SortOrder
 import java.io.InputStream
 
@@ -36,6 +38,7 @@ import java.io.InputStream
 fun CountTopBar(
     title: String,
     selectedCount: Int,
+    darkModeOn: Boolean,
     scrollBehavior: TopAppBarScrollBehavior,
     onSearch: () -> Unit,
     onSort: (SortOrder) -> Unit,
@@ -45,7 +48,8 @@ fun CountTopBar(
     onDeleteItems: () -> Unit,
     onReset: () -> Unit,
     onRevert: () -> Unit,
-    onPickerLauncher: (InputStream) -> Unit
+    onPickerLauncher: (InputStream) -> Unit,
+    onThemeChange: () -> Unit
 ) {
     TopAppBar(
         title = { Text(title) },
@@ -61,7 +65,9 @@ fun CountTopBar(
                 selectedCount = selectedCount,
                 onReset = onReset,
                 onRevert = onRevert,
-                onImportCsv = onPickerLauncher
+                onImportCsv = onPickerLauncher,
+                onThemeChange = onThemeChange,
+                darkModeOn = darkModeOn
             )
         }
     )
@@ -78,11 +84,15 @@ fun TopAppBarActions(
     onReset: () -> Unit,
     onRevert: () -> Unit,
     selectedCount: Int,
-    onImportCsv: (InputStream) -> Unit
+    onImportCsv: (InputStream) -> Unit,
+    onThemeChange: () -> Unit,
+    darkModeOn: Boolean
 ) {
     var expandedActionsMenu by remember { mutableStateOf(false) }
     var expandedSortMenu by remember { mutableStateOf(false) }
     var displayPickerLauncher by remember { mutableStateOf(false) }
+
+
 
     if (displayPickerLauncher) {
         FilePickerSetup(
@@ -159,6 +169,18 @@ fun TopAppBarActions(
                         leadingIcon = { Icon(Icons.Default.Create, "Import data") },
                         onClick = {
                             displayPickerLauncher = true
+                            expandedActionsMenu = false
+                        })
+                    DropdownMenuItem(
+                        text = { Text("Change theme") },
+                        leadingIcon = {
+                            if (darkModeOn)
+                                Icon(Light_mode, "Light mode")
+                            else
+                                Icon(Dark_mode, "Dark mode")
+                        },
+                        onClick = {
+                            onThemeChange()
                             expandedActionsMenu = false
                         })
                 }
