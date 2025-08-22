@@ -15,7 +15,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import count.composeapp.generated.resources.Res
 import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
@@ -36,11 +39,11 @@ import java.io.InputStream
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountTopBar(
-    title: String,
+    searchQuery: String,
     selectedCount: Int,
     darkModeOn: Boolean,
     scrollBehavior: TopAppBarScrollBehavior,
-    onSearch: () -> Unit,
+    onSearch: (String) -> Unit,
     onSort: (SortOrder) -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: () -> Unit,
@@ -52,11 +55,22 @@ fun CountTopBar(
     onThemeChange: () -> Unit
 ) {
     TopAppBar(
-        title = { Text(title) },
+        title = {
+            TextField(
+                value = searchQuery,
+                onValueChange = { onSearch(it) },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.Search, "Search") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = OutlinedTextFieldDefaults.colors().focusedContainerColor,
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
+            )
+        },
         scrollBehavior = scrollBehavior,
         actions = {
             TopAppBarActions(
-                onSearch = onSearch,
                 onSort = onSort,
                 onAddItem = onAddItem,
                 onSelectAll = onSelectAll,
@@ -75,7 +89,6 @@ fun CountTopBar(
 
 @Composable
 fun TopAppBarActions(
-    onSearch: () -> Unit,
     onSort: (SortOrder) -> Unit,
     onAddItem: () -> Unit,
     onSelectAll: () -> Unit,
@@ -93,7 +106,6 @@ fun TopAppBarActions(
     var displayPickerLauncher by remember { mutableStateOf(false) }
 
 
-
     if (displayPickerLauncher) {
         FilePickerSetup(
             onFileSelected = onImportCsv,
@@ -106,9 +118,9 @@ fun TopAppBarActions(
         // Actions shown when no items are selected
         if (selectedCount == 0) {
             // Search button
-            IconButton(onClick = onSearch) {
-                Icon(Icons.Default.Search, "Search")
-            }
+//            IconButton(onClick = onSearch) {
+//                Icon(Icons.Default.Search, "Search")
+//            }
 
             // Sort button
             Box {

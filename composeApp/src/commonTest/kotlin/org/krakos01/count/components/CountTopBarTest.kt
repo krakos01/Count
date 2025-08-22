@@ -16,7 +16,7 @@ class CountTopBarTest {
     fun appTopBar_noItemsSelected_searchSortAndMenuOptionsAreDisplayed() = runComposeUiTest {
         setContent {
             CountTopBar(
-                title = "",
+                searchQuery = "",
                 selectedCount = 0,
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 onSearch = { },
@@ -48,7 +48,7 @@ class CountTopBarTest {
     fun appTopBar_itemsSelected_revertSelectAllAndMenuOptionsAreDisplayed() =
         runComposeUiTest {
             setContent { CountTopBar(
-                title = "",
+                searchQuery = "",
                 selectedCount = 1,
                 scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
                 onSearch = { },
@@ -77,7 +77,7 @@ class CountTopBarTest {
     @Test
     fun appTopBar_dropDownMenuClickedAndNoItemsSelected_dropDownMenuIsDisplayed() = runComposeUiTest {
         setContent { CountTopBar(
-            title = "",
+            searchQuery = "",
             selectedCount = 0,
             scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
             onSearch = { },
@@ -101,7 +101,7 @@ class CountTopBarTest {
     @Test
     fun appTopBar_dropDownMenuClickedAndOneItemSelected_dropDownMenuIsDisplayed() = runComposeUiTest {
         setContent { CountTopBar(
-            title = "",
+            searchQuery = "",
             selectedCount = 1,
             scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
             onSearch = { },
@@ -125,7 +125,7 @@ class CountTopBarTest {
     @Test
     fun appTopBar_dropDownMenuOpenAndButtonClicked_dropDownMenuCollapse() = runComposeUiTest {
         setContent { CountTopBar(
-            title = "",
+            searchQuery = "",
             selectedCount = 0,
             scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
             onSearch = { },
@@ -152,7 +152,7 @@ class CountTopBarTest {
     @Test
     fun appTopBar_sortButtonClicked_sortMenuOpen() = runComposeUiTest {
         setContent { CountTopBar(
-            title = "",
+            searchQuery = "",
             selectedCount = 0,
             scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
             onSearch = { },

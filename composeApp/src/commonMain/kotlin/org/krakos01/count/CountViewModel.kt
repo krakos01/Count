@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,7 +24,6 @@ import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 import org.krakos01.count.Utils.nowDateTime
 import java.io.InputStream
-import kotlin.text.lowercase
 
 
 data class CountUiState(
@@ -45,6 +43,8 @@ class CountViewModel(
     private val _sortOrder = MutableStateFlow(SortOrder.GROUP_ASC)
     private val _filterGroups = MutableStateFlow(emptyList<String>())
     val filterGroupsState = _filterGroups.asStateFlow()
+    private val _itemSearch = MutableStateFlow("")
+    val itemSearchState = _itemSearch.asStateFlow()
 
 
     // UI state of the app
@@ -63,13 +63,22 @@ class CountViewModel(
         combine(
             allItemsSource,
             _sortOrder,
-            _filterGroups
-        ) { allItems, currentSortOrder, currentFilterGroups ->
-            val filteredItems = if (currentFilterGroups.isEmpty()) {
-                allItems
-            } else {
-                allItems.filter { item ->
+            _filterGroups,
+            _itemSearch
+        ) { allItems, currentSortOrder, currentFilterGroups, itemSearchFilter ->
+            var filteredItems = allItems
+
+            // Filter based on group
+            if (currentFilterGroups.isNotEmpty()) {
+                filteredItems = filteredItems.filter { item ->
                     item.group != null && item.group in currentFilterGroups
+                }
+            }
+
+            // Filter based on search
+            if (itemSearchFilter.isNotEmpty()) {
+                filteredItems = filteredItems.filter { item ->
+                    item.name.contains(itemSearchFilter, ignoreCase = true)
                 }
             }
 
@@ -326,6 +335,10 @@ class CountViewModel(
                 currentGroups + group
             }
         }
+    }
+
+    fun searchItem(search: String) {
+        _itemSearch.value = search.trim()
     }
 
 

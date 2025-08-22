@@ -38,7 +38,7 @@ import org.krakos01.count.UI.theme.ThemeSettingOption
 fun App() {
     val countVM: CountViewModel = koinViewModel()
     val uiState by countVM.uiState.collectAsState()
-    val topBarTitle by remember { mutableStateOf("Test") }
+    val searchQuery by countVM.itemSearchState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showItemDialog by remember { mutableStateOf(false) }
@@ -62,14 +62,14 @@ fun App() {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CountTopBar(
-                title = topBarTitle,
+                searchQuery = searchQuery,
                 selectedCount = selectedItemIds.size,
                 darkModeOn = when (currentTheme) {
                     ThemeSettingOption.LIGHT -> false
                     ThemeSettingOption.DARK -> true
                 },
                 scrollBehavior = scrollBehavior,
-                onSearch = {}, //todo
+                onSearch = countVM::searchItem,
                 onSort = countVM::changeSortOrder,
                 onAddItem = {
                     showItemDialogTitle = "Add item"
