@@ -27,7 +27,9 @@ class CountTopBarTest {
                 onDeleteItems = { },
                 onReset = { },
                 onRevert = { },
-                onPickerLauncher = { }
+                onPickerLauncher = { },
+                darkModeOn = false,
+                onThemeChange = { }
             )
         }
 
@@ -57,7 +59,9 @@ class CountTopBarTest {
                 onDeleteItems = { },
                 onReset = { },
                 onRevert = { },
-                onPickerLauncher = { }
+                onPickerLauncher = { },
+                darkModeOn = false,
+                onThemeChange = { }
             ) }
 
             // Assert that revert button is displayed
@@ -84,7 +88,9 @@ class CountTopBarTest {
             onDeleteItems = { },
             onReset = { },
             onRevert = { },
-            onPickerLauncher = { }
+            onPickerLauncher = { },
+            darkModeOn = false,
+            onThemeChange = { }
         ) }
 
         // Perform click on menu button
@@ -106,7 +112,9 @@ class CountTopBarTest {
             onDeleteItems = { },
             onReset = { },
             onRevert = { },
-            onPickerLauncher = { }
+            onPickerLauncher = { },
+            darkModeOn = false,
+            onThemeChange = { }
         ) }
 
         // Perform click on menu button
@@ -128,7 +136,9 @@ class CountTopBarTest {
             onDeleteItems = { },
             onReset = { },
             onRevert = { },
-            onPickerLauncher = { }
+            onPickerLauncher = { },
+            darkModeOn = false,
+            onThemeChange = { }
         ) }
 
         // Open dropdown menu
@@ -153,7 +163,9 @@ class CountTopBarTest {
             onDeleteItems = { },
             onReset = { },
             onRevert = { },
-            onPickerLauncher = { }
+            onPickerLauncher = { },
+            darkModeOn = false,
+            onThemeChange = { }
         ) }
 
         // Click on sort button
