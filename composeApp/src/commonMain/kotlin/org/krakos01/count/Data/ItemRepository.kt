@@ -6,6 +6,7 @@ import org.krakos01.count.Model.Item
 
 interface ItemRepository {
     fun getAllItemsStream(): Flow<List<Item>>
+    fun getItemById(id: Int): Flow<Item?>
     suspend fun deleteItemById(id: Int)
     suspend fun insertItem(item: Item)
     suspend fun updateItemName(id: Int, name: String)
@@ -19,6 +20,7 @@ class ItemRepositoryImpl(private val itemDao: ItemDao): ItemRepository {
 
     override fun getAllItemsStream(): Flow<List<Item>> = itemDao.getAllItems()
 
+    override fun getItemById(id: Int): Flow<Item?> = itemDao.getItemById(id)
 
     override suspend fun deleteItemById(id: Int) {
         itemDao.deleteItemById(id)

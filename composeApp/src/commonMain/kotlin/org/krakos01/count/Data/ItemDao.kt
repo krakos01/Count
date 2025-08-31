@@ -19,6 +19,10 @@ interface ItemDao {
     @Query("SELECT * FROM items")
     fun getAllItems(): Flow<List<Item>>
 
+    // Get item by id
+    @Query("SELECT * FROM `items` WHERE `id` = :id")
+    fun getItemById(id: Int): Flow<Item?>
+
     // Delete item based on id
     @Query("DELETE FROM `items` WHERE `id` = :id")
     suspend fun deleteItemById(id: Int)

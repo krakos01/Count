@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -142,36 +143,36 @@ class CountViewModel(
 
 
     /**
-     * Increase count on item click. Only works when no items are selected, otherwise shows toast.
+     * Increase count on item click only when no items are selected. Shows toast otherwise.
      *
-     * @param item The item that was clicked.
+     * @param itemId The id of the clicked item
      */
-    private fun increaseItemCount(item: Item) = viewModelScope.launch(Dispatchers.IO) {
+    private fun increaseItemCount(itemId: Int) = viewModelScope.launch(Dispatchers.IO) {
         if (selectedItemIds.value.isEmpty()) {
-            itemRepository.updateItemCount(item.id, item.count + 1)
-            itemRepository.updateItemDateOfLastChange(item.id, nowDateTime())
+            val currentItem = itemRepository.getItemById(itemId).firstOrNull()
+            if (currentItem != null) {
+                itemRepository.updateItemCount(itemId, currentItem.count + 1)
+                itemRepository.updateItemDateOfLastChange(itemId, nowDateTime())
+            }
         }
         else showSnackBar("Unselect items first.")
     }
 
 
     /**
-     * Increase count onClick.
-     * Select onHold
+     * Increase count onClick by one or unselect item if selected
      */
-    fun onItemClick(item: Item) {
-        if (selectedItemIds.value.isEmpty()) increaseItemCount(item)
-        else toggleSelection(item.id)
+    fun onItemClick(itemId: Int) {
+        if (selectedItemIds.value.isEmpty()) increaseItemCount(itemId)
+        else toggleSelection(itemId)
     }
 
     /**
      * Select item if no other item is selected.
-     *
-     * @param item The item that was clicked.
      */
-    fun onItemHold(item: Item) {
+    fun onItemHold(itemId: Int) {
         if (selectedItemIds.value.isEmpty()) {
-            toggleSelection(item.id)
+            toggleSelection(itemId)
         }
     }
 

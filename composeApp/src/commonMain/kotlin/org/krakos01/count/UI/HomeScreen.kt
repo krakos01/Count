@@ -81,8 +81,8 @@ fun HomeScreen(
     selectedItemsId: Set<Int>,
     allGroups: Set<String>,
     activeFilters: List<String>?,
-    onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit,
+    onItemClick: (Int) -> Unit,
+    onItemHold: (Int) -> Unit,
     onChip: (String) -> Unit,
     onDateCard: (String) -> Unit
 ) {
@@ -109,8 +109,8 @@ fun ItemBox(
     item: Item,
     isItemSelected: Boolean,
     thirdOfCount: Float,
-    onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit,
+    onItemClick: (Int) -> Unit,
+    onItemHold: (Int) -> Unit,
     onDateCard: (String) -> Unit
 ) {
     val gradientBrush = Brush.horizontalGradient(
@@ -124,8 +124,8 @@ fun ItemBox(
             .padding(start = 6.dp, end = 4.dp, bottom = 4.dp)
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = { onItemClick(item) },
-                    onLongPress = { onItemHold(item) }
+                    onTap = { onItemClick(item.id) },
+                    onLongPress = { onItemHold(item.id) }
                 )
             }
     ) {
@@ -247,8 +247,8 @@ fun ItemDetails(
 fun Items(
     items: List<Item>,
     selectedItemsIds: Set<Int>,
-    onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit,
+    onItemClick: (Int) -> Unit,
+    onItemHold: (Int) -> Unit,
     onDateCard: (String) -> Unit
 ) {
     // Find average count of item
