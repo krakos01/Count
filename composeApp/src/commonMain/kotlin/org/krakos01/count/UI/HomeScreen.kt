@@ -2,6 +2,7 @@ package org.krakos01.count.UI
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,8 @@ fun ItemBoxPreview() {
             Item.SAMPLE_ITEM,
             10F,
             onItemClick = {},
-            onItemHold = {}
+            onItemHold = {},
+            onDateCard = {}
         )
     }
 }
@@ -65,7 +67,8 @@ fun HomeScreenPreview() {
             items = listOf(Item.SAMPLE_ITEM, Item.SAMPLE_ITEM),
             allGroups = setOf("A", "B"),
             activeFilters = emptyList<String>(),
-            onChip = {}
+            onChip = {},
+            onDateCard = {}
         )
     }
 }
@@ -75,6 +78,7 @@ fun HomeScreen(
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
     onChip: (String) -> Unit,
+    onDateCard: (String) -> Unit,
     activeFilters: List<String>?,
     items: List<Item>,
     allGroups: Set<String>
@@ -88,7 +92,8 @@ fun HomeScreen(
         Items(
             items = items,
             onItemClick = onItemClick,
-            onItemHold = onItemHold
+            onItemHold = onItemHold,
+            onDateCard
         )
     }
 }
@@ -100,7 +105,8 @@ fun ItemBox(
     item: Item,
     thirdOfCount: Float,
     onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit
+    onItemHold: (Item) -> Unit,
+    onDateCard: (String) -> Unit
 ) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(MaterialTheme.colorScheme.onSurface, Color(0xFF0000AA)))
@@ -146,7 +152,16 @@ fun ItemBox(
                     }
                 }
                 OutlinedCard(
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.clickable(
+                        onClick = {
+                            // Take date and time in format yyyy-MM-dd HH:MM
+                            val datetime =
+                                "${item.dateOfLastChange.date} " +
+                                    item.dateOfLastChange.time.toString().takeWhile { it != '.' }.dropLast(3)
+                            onDateCard(datetime)
+                        }
+                    )
                 ) {
                     Row(Modifier.padding(start = 4.dp, end = 8.dp)) {
                         Icon(Hourglass, "Item's last change", Modifier.scale(0.8F))
@@ -164,9 +179,7 @@ fun ItemBox(
                 modifier = Modifier.padding(top = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-
-
-                // Item group
+                // Item description
                 ItemDetails(item.description ?: "", "Description", Modifier.weight(3F))
                 Spacer(Modifier.weight(1F))
                 // Item count
@@ -229,7 +242,8 @@ fun ItemDetails(
 fun Items(
     items: List<Item>,
     onItemClick: (Item) -> Unit,
-    onItemHold: (Item) -> Unit
+    onItemHold: (Item) -> Unit,
+    onDateCard: (String) -> Unit
 ) {
     // Find average count of item
     val thirdOfCount = items.maxOfOrNull { it.count }?.div(3F) ?: 0F
@@ -248,6 +262,7 @@ fun Items(
                 thirdOfCount = thirdOfCount,
                 onItemClick = onItemClick,
                 onItemHold = onItemHold,
+                onDateCard = onDateCard
             )
             HorizontalDivider(
                 Modifier.padding(horizontal = 6.dp),

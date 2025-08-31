@@ -134,7 +134,8 @@ fun App() {
                 items = uiState.items,
                 onChip = countVM::toggleGroupInFilter,
                 activeFilters = activeFilter,
-                allGroups = countVM.allGroups.collectAsState().value
+                allGroups = countVM.allGroups.collectAsState().value,
+                onDateCard = countVM::showSnackBar
             )
         }
     }
