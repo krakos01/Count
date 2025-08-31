@@ -184,10 +184,6 @@ class CountViewModel(
             if (ids.contains(itemId)) ids - itemId
             else ids + itemId
         }
-
-        // Sync with Item.isMarked
-        val item = findItemBasedOnId(itemId)
-        item?.setMarked(_selectedItemIds.value.contains(item.id))
     }
 
 
@@ -225,12 +221,6 @@ class CountViewModel(
             _selectedItemIds.update { it - currentlyDisplayedItemIds }
         } else {
             _selectedItemIds.update { it + currentlyDisplayedItemIds }
-        }
-
-        // Sync with Item.isMarked
-        currentlyDisplayedItemIds.forEach {
-            val item = findItemBasedOnId(it)
-            item?.setMarked(!allCurrentlyDisplayedSelected)
         }
     }
 

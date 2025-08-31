@@ -127,11 +127,13 @@ fun App() {
                     onConfirm = countVM::removeItems)
             }
             val activeFilter = countVM.filterGroupsState.collectAsState().value
+            val selectedItemsIds = countVM.selectedItemIds.collectAsState().value
 
             HomeScreen(
                 onItemClick = countVM::onItemClick,
                 onItemHold = countVM::onItemHold,
                 items = uiState.items,
+                selectedItemsId = selectedItemsIds,
                 onChip = countVM::toggleGroupInFilter,
                 activeFilters = activeFilter,
                 allGroups = countVM.allGroups.collectAsState().value,

@@ -1,12 +1,12 @@
 package org.krakos01.count.Model
 
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Immutable
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDateTime
 
+@Immutable
 @Entity(tableName = "items")
 data class Item(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -16,11 +16,6 @@ data class Item(
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
     val group: String?
 ) {
-    @Ignore
-    val isMarked = mutableStateOf(false)
-    fun setMarked(marked: Boolean) { isMarked.value = marked }
-
-
     companion object {
         val SAMPLE_ITEM = Item(
             1,

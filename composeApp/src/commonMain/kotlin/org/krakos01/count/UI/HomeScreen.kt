@@ -47,10 +47,11 @@ fun ItemBoxPreview() {
     Surface {
         ItemBox(
             Item.SAMPLE_ITEM,
+            false,
             10F,
             onItemClick = {},
             onItemHold = {},
-            onDateCard = {}
+            onDateCard = {},
         )
     }
 }
@@ -62,11 +63,12 @@ fun HomeScreenPreview() {
         Modifier.background(Color.White)
     ) {
         HomeScreen(
-            onItemClick = {},
-            onItemHold = {},
             items = listOf(Item.SAMPLE_ITEM, Item.SAMPLE_ITEM),
+            selectedItemsId = emptySet(),
             allGroups = setOf("A", "B"),
             activeFilters = emptyList<String>(),
+            onItemClick = {},
+            onItemHold = {},
             onChip = {},
             onDateCard = {}
         )
@@ -75,13 +77,14 @@ fun HomeScreenPreview() {
 
 @Composable
 fun HomeScreen(
+    items: List<Item>,
+    selectedItemsId: Set<Int>,
+    allGroups: Set<String>,
+    activeFilters: List<String>?,
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
     onChip: (String) -> Unit,
-    onDateCard: (String) -> Unit,
-    activeFilters: List<String>?,
-    items: List<Item>,
-    allGroups: Set<String>
+    onDateCard: (String) -> Unit
 ) {
     Column {
         FilterChips(
@@ -91,9 +94,10 @@ fun HomeScreen(
         )
         Items(
             items = items,
+            selectedItemsIds = selectedItemsId,
             onItemClick = onItemClick,
             onItemHold = onItemHold,
-            onDateCard
+            onDateCard = onDateCard
         )
     }
 }
@@ -103,6 +107,7 @@ fun HomeScreen(
 @Composable
 fun ItemBox(
     item: Item,
+    isItemSelected: Boolean,
     thirdOfCount: Float,
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
@@ -113,7 +118,7 @@ fun ItemBox(
     Box(
         modifier = Modifier
             .border(
-                width = if (item.isMarked.value) 1.dp else (-1).dp,
+                width = if (isItemSelected) 1.dp else (-1).dp,
                 brush = gradientBrush,
                 shape = RoundedCornerShape(8.dp))
             .padding(start = 6.dp, end = 4.dp, bottom = 4.dp)
@@ -241,6 +246,7 @@ fun ItemDetails(
 @Composable
 fun Items(
     items: List<Item>,
+    selectedItemsIds: Set<Int>,
     onItemClick: (Item) -> Unit,
     onItemHold: (Item) -> Unit,
     onDateCard: (String) -> Unit
@@ -251,14 +257,15 @@ fun Items(
     // Draw items
     LazyColumn(
         //verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(bottom = 4.dp, top = 4.dp)
+        modifier = Modifier.padding(bottom = 4.dp, top = 4.dp),
     ) {
-        this.items(
+        items(
             items = items,
-            key = { it.name + Math.random() })
+            key = { it.id })
         { item ->
             ItemBox(
                 item = item,
+                isItemSelected = item.id in selectedItemsIds,
                 thirdOfCount = thirdOfCount,
                 onItemClick = onItemClick,
                 onItemHold = onItemHold,
@@ -267,7 +274,7 @@ fun Items(
             HorizontalDivider(
                 Modifier.padding(horizontal = 6.dp),
                 color =
-                    if (item.isMarked.value) MaterialTheme.colorScheme.surface
+                    if (item.id in selectedItemsIds) MaterialTheme.colorScheme.surface
                     else DividerDefaults.color
             )
         }
