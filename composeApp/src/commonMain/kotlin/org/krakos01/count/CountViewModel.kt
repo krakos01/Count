@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.krakos01.count.Data.CsvRepository
 import org.krakos01.count.Data.ItemRepository
+import org.krakos01.count.Data.datastore.UserPreferenceRepository
 import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 import org.krakos01.count.Utils.nowDateTime
@@ -32,16 +34,17 @@ data class CountUiState(
     val errorMessage: String? = null,
     var items: List<Item> = emptyList(),
     val filterGroups: List<String> = emptyList(),
-    val sortOrder: SortOrder = SortOrder.GROUP_ASC
+    val sortOrder: SortOrder = SortOrder.COUNT_DESC
 )
 
 
 class CountViewModel(
     private val itemRepository: ItemRepository,
-    private val csvRepository: CsvRepository
+    private val csvRepository: CsvRepository,
+    private val userPrefRepository: UserPreferenceRepository
 ) : ViewModel() {
 
-    private val _sortOrder = MutableStateFlow(SortOrder.GROUP_ASC)
+    private val _sortOrder = userPrefRepository.sortOrderSetting
     private val _filterGroups = MutableStateFlow(emptyList<String>())
     val filterGroupsState = _filterGroups.asStateFlow()
     private val _itemSearch = MutableStateFlow("")
@@ -300,7 +303,9 @@ class CountViewModel(
     }
 
     fun changeSortOrder(newSortOrder: SortOrder) {
-        _sortOrder.value = newSortOrder
+        runBlocking(Dispatchers.IO) {
+            userPrefRepository.setSortOrder(newSortOrder)
+        }
     }
 
 
