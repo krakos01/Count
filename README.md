@@ -1,11 +1,27 @@
-This is a Kotlin Multiplatform project targeting Android, Desktop.
+Count how many times you ate something, did something or said *"I'll do it tomorrow"*.
 
-* `/composeApp` is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - `commonMain` is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    `iosMain` would be the right folder for such calls.
+## Features:
+- Grouping, so you can compare things easily.
+- Sorting by name, count, group or (soon) by last counter change.
+- Time elapsed since the last increase in the counter (hold to show the full date).
+- You can add description, if more details are needed.
+- Visual indicators - see how one item compares to others.
+- Import from .csv
+- Mistakes happen, so it's possible to edit item, as well as revert all changes made in current session.
+- And of course light and dark theme.
 
+--- 
+#### CSV Import format
+First row is the header. Items must be:
+- Delimited by semicolons (`;`)
+- In the following order:  
+  `group;counter;name`
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+The date of the last change will be set to the import time.
+
+---
+## Screenshots
+<img width="300" height="650" alt="image" src="https://github.com/user-attachments/assets/866b8547-4272-481d-917a-3e7441e8da30" />
+<img width="300" height="650" alt="image" src="https://github.com/user-attachments/assets/95696aae-dfe5-4118-8fb0-1505569bac82" />
+<img width="300" height="650" alt="image" src="https://github.com/user-attachments/assets/8c730448-c6dc-4cb9-b3ad-fd1cc9cfde47" />
+
