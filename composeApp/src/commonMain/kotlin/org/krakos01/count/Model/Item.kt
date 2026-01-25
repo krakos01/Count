@@ -25,5 +25,14 @@ data class Item(
             LocalDateTime(2024, 10, 27, 10, 30),
             "Bluzka",
         )
+
+        val SAMPLE_ITEM_NO_DESCRIPTION = Item(
+            1,
+            "Sample Item",
+            "",
+            0F,
+            LocalDateTime(2024, 10, 27, 10, 30),
+            "Bluzka",
+        )
     }
 }

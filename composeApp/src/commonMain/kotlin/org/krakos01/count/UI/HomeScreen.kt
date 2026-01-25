@@ -58,6 +58,21 @@ fun ItemBoxPreview() {
 
 @Preview
 @Composable
+fun ItemBoxPreviewNoDescription() {
+    Surface {
+        ItemBox(
+            Item.SAMPLE_ITEM_NO_DESCRIPTION,
+            false,
+            10F,
+            onItemClick = {},
+            onItemHold = {},
+            onDateCard = {},
+        )
+    }
+}
+
+@Preview
+@Composable
 fun HomeScreenPreview() {
     Surface(
         Modifier.background(Color.White)
@@ -133,62 +148,71 @@ fun ItemBox(
             UsageIndicators(
                 itemCount = item.count,
                 thirdOfCount = thirdOfCount)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                val daysFromLastChange = (Clock.System.now() -
-                    item.dateOfLastChange.toInstant(TimeZone.currentSystemDefault())).inWholeDays
+            Row {
+                Row(modifier = Modifier.weight(3F),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    val daysFromLastChange = (Clock.System.now() -
+                            item.dateOfLastChange.toInstant(TimeZone.currentSystemDefault())).inWholeDays
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleMedium)
-
-                if (!item.group.isNullOrBlank()) {
+                    if (!item.group.isNullOrBlank()) {
+                        OutlinedCard(
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                modifier = Modifier.padding(8.dp, 4.dp),
+                                text = item.group,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
                     OutlinedCard(
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(8.dp, 4.dp),
-                            text = item.group,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.clickable(
+                            onClick = {
+                                // Take date and time in format yyyy-MM-dd HH:MM
+                                val datetime =
+                                    "${item.dateOfLastChange.date} " +
+                                            item.dateOfLastChange.time.toString()
+                                                .takeWhile { it != '.' }.dropLast(3)
+                                onDateCard(datetime)
+                            }
                         )
+                    ) {
+                        Row(Modifier.padding(start = 4.dp, end = 8.dp)) {
+                            Icon(Hourglass, "Item's last change", Modifier.scale(0.8F))
+                            Text(
+                                modifier = Modifier.padding(vertical = 4.dp),
+                                text = (if (daysFromLastChange > 365) "365+" else "$daysFromLastChange"),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
-                OutlinedCard(
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.clickable(
-                        onClick = {
-                            // Take date and time in format yyyy-MM-dd HH:MM
-                            val datetime =
-                                "${item.dateOfLastChange.date} " +
-                                    item.dateOfLastChange.time.toString().takeWhile { it != '.' }.dropLast(3)
-                            onDateCard(datetime)
-                        }
-                    )
-                ) {
-                    Row(Modifier.padding(start = 4.dp, end = 8.dp)) {
-                        Icon(Hourglass, "Item's last change", Modifier.scale(0.8F))
-                        Text(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            text = (if (daysFromLastChange > 365) "365+" else "$daysFromLastChange"),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                if (item.description.isNullOrEmpty()) {
+                    Spacer(Modifier.weight(1F))
+                    ItemDetails(item.count.toString(), "Count", modifier = Modifier.weight(1F))
                 }
             }
-            Row(
-                modifier = Modifier.padding(top = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Item description
-                ItemDetails(item.description ?: "", "Description", Modifier.weight(3F))
-                Spacer(Modifier.weight(1F))
-                // Item count
-                ItemDetails(item.count.toString(), "Count", Modifier.weight(1F))
+            if (!item.description.isNullOrEmpty()) {
+                Row(
+                    modifier = Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    // Item description
+                    ItemDetails(item.description, "Description", Modifier.weight(3F))
+                    Spacer(Modifier.weight(1F))
+                    // Item count
+                    ItemDetails(item.count.toString(), "Count", Modifier.weight(1F))
+                }
             }
         }
 
