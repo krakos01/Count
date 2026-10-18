@@ -45,7 +45,7 @@ class CountTopBarTest {
 
 
     @Test
-    fun appTopBar_itemsSelected_revertSelectAllAndMenuOptionsAreDisplayed() =
+    fun appTopBar_itemsSelected_revertResetAndMenuOptionsAreDisplayed() =
         runComposeUiTest {
             setContent { CountTopBar(
                 searchQuery = "",
@@ -67,8 +67,9 @@ class CountTopBarTest {
             // Assert that revert button is displayed
             onNodeWithContentDescription("Revert changes").assertExists()
 
-            // Assert that (un)select all button is displayed
-            onNodeWithContentDescription("Select/Unselect all").assertExists()
+            // Reset is directly available; select all is inside the menu.
+            onNodeWithContentDescription("Reset count").assertExists()
+            onNodeWithContentDescription("Select/Unselect all").assertDoesNotExist()
 
             // Assert that more button is displayed
             onNodeWithContentDescription("Dropdown menu").assertExists()
@@ -120,6 +121,8 @@ class CountTopBarTest {
         // Perform click on menu button
         onNodeWithContentDescription("Dropdown menu").performClick()
         onNodeWithText("Edit").assertExists()
+        onNodeWithText("Select all").assertExists()
+        onNodeWithText("Reset count").assertDoesNotExist()
     }
 
     @Test

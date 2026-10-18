@@ -204,10 +204,8 @@ fun TopAppBarActions(
                 Icon(vectorResource(Res.drawable.undo), "Revert changes")
             }
 
-            IconButton(onClick = onSelectAll) {
-                Icon(
-                    vectorResource(Res.drawable.select_all),
-                    "Select/Unselect all")
+            IconButton(onClick = onReset) {
+                Icon(Icons.Default.Refresh, "Reset count")
             }
 
             // More actions
@@ -234,10 +232,10 @@ fun TopAppBarActions(
                             expandedActionsMenu = false
                         }) // todo: Unselect on back gesture
                     DropdownMenuItem(
-                        text = { Text("Reset count") },
-                        leadingIcon = { Icon(Icons.Default.Refresh, "Reset count") },
+                        text = { Text("Select all") },
+                        leadingIcon = { Icon(vectorResource(Res.drawable.select_all), "Select/Unselect all") },
                         onClick = {
-                            onReset()
+                            onSelectAll()
                             expandedActionsMenu = false
                         })
                 }
