@@ -154,8 +154,7 @@ class CountViewModel(
         if (selectedItemIds.value.isEmpty()) {
             val currentItem = itemRepository.getItemById(itemId).firstOrNull()
             if (currentItem != null) {
-                itemRepository.updateItemCount(itemId, currentItem.count + 1)
-                itemRepository.updateItemDateOfLastChange(itemId, nowDateTime())
+                itemRepository.recordUsage(itemId, nowDateTime())
             }
         }
         else showSnackBar("Unselect items first.")
@@ -293,6 +292,7 @@ class CountViewModel(
                 itemRepository.updateItemName(id, originalItem.name)
                 itemRepository.updateItemDescription(id, originalItem.description)
                 itemRepository.updateItemCount(id, originalItem.count)
+                itemRepository.updateUsageDates(id, originalItem.usageDates)
                 itemRepository.updateItemGroup(id, originalItem.group)
                 itemRepository.updateItemDateOfLastChange(id, originalItem.dateOfLastChange)
 

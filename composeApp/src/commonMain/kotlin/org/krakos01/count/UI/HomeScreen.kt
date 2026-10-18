@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +29,13 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.datetime.LocalDateTime
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -101,6 +112,26 @@ fun HomeScreen(
     onChip: (String) -> Unit,
     onDateCard: (String) -> Unit
 ) {
+    var historyItem by rememberSaveable(stateSaver = listSaver<Item?, String>(
+        save = { item ->
+            item?.let { listOf(it.id.toString(), it.name, it.description.orEmpty(),
+                it.count.toString(), it.dateOfLastChange.toString(), it.group.orEmpty(), it.usageDates) }
+                ?: emptyList()
+        },
+        restore = { values ->
+            if (values.isEmpty()) null else Item(
+                id = values[0].toInt(), name = values[1], description = values[2],
+                count = values[3].toFloat(), dateOfLastChange = LocalDateTime.parse(values[4]),
+                group = values[5], usageDates = values[6]
+            )
+        }
+    )) { mutableStateOf<Item?>(null) }
+    historyItem?.let { selected ->
+        UsageHistoryDialog(
+            item = items.find { it.id == selected.id } ?: selected,
+            onClose = { historyItem = null }
+        )
+    }
     Column {
         FilterChips(
             groups = allGroups,
@@ -112,7 +143,8 @@ fun HomeScreen(
             selectedItemsIds = selectedItemsId,
             onItemClick = onItemClick,
             onItemHold = onItemHold,
-            onDateCard = onDateCard
+            onDateCard = onDateCard,
+            onHistoryCard = { historyItem = it }
         )
     }
 }
@@ -126,7 +158,8 @@ fun ItemBox(
     thirdOfCount: Float,
     onItemClick: (Int) -> Unit,
     onItemHold: (Int) -> Unit,
-    onDateCard: (String) -> Unit
+    onDateCard: (String) -> Unit,
+    onHistoryCard: (Item) -> Unit = {}
 ) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(MaterialTheme.colorScheme.onSurface, Color(0xFF0000AA)))
@@ -149,7 +182,7 @@ fun ItemBox(
                 itemCount = item.count,
                 thirdOfCount = thirdOfCount)
             Row {
-                Row(modifier = Modifier.weight(3F),
+                FlowRow(modifier = Modifier.weight(3F),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val daysFromLastChange = (Clock.System.now() -
@@ -159,41 +192,59 @@ fun ItemBox(
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    if (!item.group.isNullOrBlank()) {
-                        OutlinedCard(
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(8.dp, 4.dp),
-                                text = item.group,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                    OutlinedCard(
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.clickable(
-                            onClick = {
-                                // Take date and time in format yyyy-MM-dd HH:MM
-                                val datetime =
-                                    "${item.dateOfLastChange.date} " +
-                                            item.dateOfLastChange.time.toString()
-                                                .takeWhile { it != '.' }.dropLast(3)
-                                onDateCard(datetime)
-                            }
-                        )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(Modifier.padding(start = 4.dp, end = 8.dp)) {
-                            Icon(Hourglass, "Item's last change", Modifier.scale(0.8F))
-                            Text(
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                text = (if (daysFromLastChange > 365) "365+" else "$daysFromLastChange"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                        if (!item.group.isNullOrBlank()) {
+                            OutlinedCard(
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    modifier = Modifier.padding(8.dp, 4.dp),
+                                    text = item.group,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        OutlinedCard(
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.clickable(
+                                onClick = {
+                                    // Take date and time in format yyyy-MM-dd HH:MM
+                                    val datetime =
+                                        "${item.dateOfLastChange.date} " +
+                                                item.dateOfLastChange.time.toString()
+                                                    .takeWhile { it != '.' }.dropLast(3)
+                                    onDateCard(datetime)
+                                }
                             )
+                        ) {
+                            Row(Modifier.padding(start = 4.dp, end = 8.dp)) {
+                                Icon(Hourglass, "Item's last change", Modifier.scale(0.8F))
+                                Text(
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    text = (if (daysFromLastChange > 365) "365+" else "$daysFromLastChange"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        OutlinedCard(
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .clickable { onHistoryCard(item) }
+                                .semantics { contentDescription = "Usage history" }
+                        ) {
+                            Box(
+                                modifier = Modifier.size(width = 32.dp, height = 24.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(Modifier.size(12.dp).background(Color(0xFF2DA44E)))
+                            }
                         }
                     }
                 }
@@ -273,7 +324,8 @@ fun Items(
     selectedItemsIds: Set<Int>,
     onItemClick: (Int) -> Unit,
     onItemHold: (Int) -> Unit,
-    onDateCard: (String) -> Unit
+    onDateCard: (String) -> Unit,
+    onHistoryCard: (Item) -> Unit = {}
 ) {
     // Find average count of item
     val thirdOfCount = items.maxOfOrNull { it.count }?.div(3F) ?: 0F
@@ -293,7 +345,8 @@ fun Items(
                 thirdOfCount = thirdOfCount,
                 onItemClick = onItemClick,
                 onItemHold = onItemHold,
-                onDateCard = onDateCard
+                onDateCard = onDateCard,
+                onHistoryCard = onHistoryCard
             )
             HorizontalDivider(
                 Modifier.padding(horizontal = 6.dp),

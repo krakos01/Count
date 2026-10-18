@@ -14,7 +14,8 @@ data class Item(
     val description: String?,
     val count: Float,
     @ColumnInfo(name = "date_of_last_change") val dateOfLastChange: LocalDateTime,
-    val group: String?
+    val group: String?,
+    @ColumnInfo(name = "usage_dates", defaultValue = "''") val usageDates: String = ""
 ) {
     companion object {
         val SAMPLE_ITEM = Item(

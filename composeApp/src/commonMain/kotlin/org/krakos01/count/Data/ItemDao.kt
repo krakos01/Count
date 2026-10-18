@@ -27,6 +27,15 @@ interface ItemDao {
     @Query("DELETE FROM `items` WHERE `id` = :id")
     suspend fun deleteItemById(id: Int)
 
+    @Query("""UPDATE items SET count = count + 1, date_of_last_change = :dateTime,
+        usage_dates = CASE WHEN instr(',' || usage_dates || ',', ',' || :date || ',') > 0
+        THEN usage_dates WHEN usage_dates = '' THEN :date ELSE usage_dates || ',' || :date END
+        WHERE id = :id""")
+    suspend fun recordUsage(id: Int, dateTime: LocalDateTime, date: String)
+
+    @Query("UPDATE items SET usage_dates = :dates WHERE id = :id")
+    suspend fun updateUsageDates(id: Int, dates: String)
+
     // Update item
     @Query("UPDATE `items` SET `name` = :name WHERE `id` = :id")
     suspend fun updateItemName(id: Int, name: String)

@@ -75,6 +75,21 @@ class FakeItemDao : ItemDao {
         }
     }
 
+    override suspend fun recordUsage(id: Int, dateTime: LocalDateTime, date: String) {
+        updateData(currentItems.map { item ->
+            if (item.id != id) item else item.copy(
+                count = item.count + 1,
+                dateOfLastChange = dateTime,
+                usageDates = (item.usageDates.split(",").filter { it.isNotEmpty() } + date)
+                    .distinct().joinToString(",")
+            )
+        })
+    }
+
+    override suspend fun updateUsageDates(id: Int, dates: String) {
+        updateData(currentItems.map { if (it.id == id) it.copy(usageDates = dates) else it })
+    }
+
     // --- Utility methods for test setup ---
     suspend fun addItems(vararg itemsToAdd: Item) {
         itemsToAdd.forEach { insert(it) } // Use existing insert logic for consistency

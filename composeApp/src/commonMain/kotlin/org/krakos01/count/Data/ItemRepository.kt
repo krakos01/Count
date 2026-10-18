@@ -5,6 +5,8 @@ import kotlinx.datetime.LocalDateTime
 import org.krakos01.count.Model.Item
 
 interface ItemRepository {
+    suspend fun recordUsage(id: Int, dateTime: LocalDateTime)
+    suspend fun updateUsageDates(id: Int, dates: String)
     fun getAllItemsStream(): Flow<List<Item>>
     fun getItemById(id: Int): Flow<Item?>
     suspend fun deleteItemById(id: Int)
@@ -17,6 +19,11 @@ interface ItemRepository {
 }
 
 class ItemRepositoryImpl(private val itemDao: ItemDao): ItemRepository {
+    override suspend fun recordUsage(id: Int, dateTime: LocalDateTime) =
+        itemDao.recordUsage(id, dateTime, dateTime.date.toString())
+
+    override suspend fun updateUsageDates(id: Int, dates: String) = itemDao.updateUsageDates(id, dates)
+
 
     override fun getAllItemsStream(): Flow<List<Item>> = itemDao.getAllItems()
 
