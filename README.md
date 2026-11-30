@@ -6,18 +6,18 @@ Count how many times you ate something, did something or said *"I'll do it tomor
 - Time elapsed since the last increase in the counter (hold to show the full date).
 - You can add description, if more details are needed.
 - Visual indicators - see how one item compares to others.
-- Import from .csv
+- Import and export to/from .csv
 - Mistakes happen, so it's possible to edit item, as well as revert all changes made in current session.
 - And of course light and dark theme.
 
 --- 
-#### CSV Import format
-First row is the header. Items must be:
+#### CSV Import / Export format
+First row is the header. Items are:
 - Delimited by semicolons (`;`)
 - In the following order:  
   `group;counter;name`
 
-The date of the last change will be set to the import time.
+The date of the last change will be set to the import time on import.
 
 ---
 ## Screenshots

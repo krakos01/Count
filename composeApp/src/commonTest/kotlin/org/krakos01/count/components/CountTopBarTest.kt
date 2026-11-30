@@ -96,6 +96,8 @@ class CountTopBarTest {
         // Perform click on menu button
         onNodeWithContentDescription("Dropdown menu").performClick()
         onNodeWithText("Add item").assertExists()
+        onNodeWithText("Import data").assertExists()
+        onNodeWithText("Export data").assertExists()
     }
 
     @Test

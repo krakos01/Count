@@ -184,4 +184,43 @@ class CsvRepositoryTest {
 
         assert(items.isEmpty())
     }
+
+    @Test
+    fun `writeItemsToCsvString with valid items and header`() {
+        val originalItems = csvRepository.readItemsFromCsv(sampleCsvData.byteInputStream())
+        val csvString = csvRepository.writeItemsToCsvString(originalItems)
+
+        assert(csvString.contains("Rodzaj;Ile;Info"))
+        assert(csvString.contains("Group1;0;Description1"))
+        assert(csvString.contains("Group1;2;Description2"))
+        assert(csvString.contains("Group2;3;Description3"))
+        assert(csvString.contains("Group2;0;Description4"))
+        assert(csvString.contains("Group3;5;Description5"))
+    }
+
+    @Test
+    fun `export and import CSV roundtrip`() {
+        val originalItems = csvRepository.readItemsFromCsv(sampleCsvData.byteInputStream())
+        val outputStream = java.io.ByteArrayOutputStream()
+        csvRepository.writeItemsToCsv(outputStream, originalItems)
+
+        val exportedBytes = outputStream.toByteArray()
+        val reImportedItems = csvRepository.readItemsFromCsv(exportedBytes.inputStream())
+
+        assert(reImportedItems.size == originalItems.size)
+        for (i in originalItems.indices) {
+            assert(reImportedItems[i].group == originalItems[i].group)
+            assert(reImportedItems[i].count == originalItems[i].count)
+            assert(reImportedItems[i].name == originalItems[i].name)
+        }
+    }
+
+    @Test
+    fun `writeItemsToCsvString without header`() {
+        val originalItems = csvRepository.readItemsFromCsv(sampleCsvData.byteInputStream())
+        val csvString = csvRepository.writeItemsToCsvString(originalItems, withHeader = false)
+
+        assert(!csvString.startsWith("Rodzaj;Ile;Info"))
+        assert(csvString.startsWith("Group1;0;Description1"))
+    }
 }
