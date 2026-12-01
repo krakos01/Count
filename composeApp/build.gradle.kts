@@ -71,6 +71,7 @@ kotlin {
 android {
     namespace = "org.krakos01.count"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "org.krakos01.count"
