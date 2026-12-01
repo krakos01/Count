@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import count.composeapp.generated.resources.Res
 import count.composeapp.generated.resources.select_all
 import count.composeapp.generated.resources.sort
@@ -57,6 +58,8 @@ fun CountTopBar(
     onSaverLauncher: (OutputStream) -> Unit = {},
     onThemeChange: () -> Unit
 ) {
+    val focusManager = LocalFocusManager.current
+
     TopAppBar(
         title = {
             TextField(
