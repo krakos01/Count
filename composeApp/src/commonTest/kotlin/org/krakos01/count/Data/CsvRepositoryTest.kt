@@ -43,7 +43,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with valid CSV content and header`() {
+    fun readItemsFromCsv_validCsvWithHeader_parsesCorrectly() {
         // Verify that items are correctly parsed when the CSV has a header row and valid data.
         val items = csvRepository.readItemsFromCsv(sampleCsvData.byteInputStream())
         assert(items.size == 5)
@@ -53,7 +53,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with valid CSV content and no header`() {
+    fun readItemsFromCsv_validCsvNoHeader() {
         // Verify that items are correctly parsed when the CSV does not have a header row and 'withHeader' is false in parseCsv.
         val items = csvRepository.readItemsFromCsv(
             inputStream = sampleCsvData.dropWhile { it != 'G' }.byteInputStream(),
@@ -63,21 +63,21 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with empty input stream`() {
+    fun emptyCsvStream_returnsEmptyList() {
         // Test the behavior when an empty InputStream is provided. Expect an empty list of items.
         val items = csvRepository.readItemsFromCsv("".byteInputStream())
         assert(items.isEmpty())
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing only a header`() {
+    fun readItemsFromCsv_headerOnly_returnsEmptyList() {
         // Test the behavior when the CSV file contains only a header row. Expect an empty list of items.
         val items = csvRepository.readItemsFromCsv("Rodzaj;Ile;Info\n".byteInputStream())
         assert(items.isEmpty())
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing only data no header and withHeader is true`() {
+    fun readItemsFromCsv_noHeaderCsvAndWithHeaderTrue_skipsFirstLine() {
         // Test the behavior when the CSV has no header but 'withHeader' is true. Expect the first data line to be skipped.
         val items = csvRepository.readItemsFromCsv(
             inputStream = sampleCsvData.dropWhile { it != 'G' }.byteInputStream(),
@@ -86,7 +86,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing lines with missing columns`() {
+    fun readItemsFromCsv_missingColumns_returnsEmptyList() {
         // Test how the function handles lines where some columns are missing.
         // Expect an empty list to be returned.
         val items = csvRepository.readItemsFromCsv(csvDataWith2Columns.byteInputStream())
@@ -95,7 +95,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing lines with extra columns`() {
+    fun readItemsFromCsv_parsesCsvWithExtraColumns() {
         // Test how the function handles lines with more columns than expected.
         // Expect items to be parsed based on the first three columns.
         val items = csvRepository.readItemsFromCsv(csvDataWith4Columns.byteInputStream())
@@ -107,7 +107,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing non numeric count`() {
+    fun readItemsFromCsv_nonNumericCount_returnsEmptyList() {
         // Test the behavior when the 'count' column contains non-numeric values.
         // Expect an empty list to be returned.
         val items = csvRepository.readItemsFromCsv(
@@ -117,7 +117,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with CSV containing empty lines`() {
+    fun readItemsFromCsv_emptyLines_skipsThem() {
         // Test how the function handles empty lines within the CSV.
         // Expect these lines to be skipped.
         val data = """
@@ -136,7 +136,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv with different delimiter`() {
+    fun readItemsFromCsv_delimiterSpecified_parsesCorrectly() {
         // Test parsing when a delimiter other than ';' is used in the CSV and specified in `parseCsv`.
         val data = """
             Rodzaj.Ile.Info
@@ -148,7 +148,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv when InputStream throws IOException during read`() {
+    fun readItemsFromCsv_faultyInputStream_returnsEmptyList() {
         // Simulate an IOException during the reading of the InputStream. Expect an empty list.
         val faultyInputStream = object : InputStream() {
             override fun read(): Int {
@@ -160,7 +160,7 @@ class CsvRepositoryTest {
     }
 
     @Test
-    fun `readItemsFromCsv dateOfLastChange consistency`() {
+    fun readItemsFromCsv_allItemsHaveSameDate() {
         // Verify that all items parsed in a single call to `readItemsFromCsv` have the same `dateOfLastChange`.
         val items = csvRepository.readItemsFromCsv(sampleCsvData.byteInputStream())
         val firstDate = items.first().dateOfLastChange
@@ -169,7 +169,7 @@ class CsvRepositoryTest {
 
 
     @Test
-    fun `readItemsFromCsv with empty string for groupName or description`() {
+    fun readItemsFromCsv_emptyGroupOrDescription_returnsEmptyList() {
         // Test parsing when groupName or description fields are empty strings in the CSV.
         val data = """
             Rodzaj;Ile;Info

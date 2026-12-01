@@ -2,6 +2,7 @@ package org.krakos01.count.Data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import org.krakos01.count.Model.Item
 
@@ -21,6 +22,10 @@ class FakeItemDao : ItemDao {
 
     override fun getAllItems(): Flow<List<Item>> {
         return itemsFlow
+    }
+
+    override fun getItemById(id: Int): Flow<Item?> {
+        return itemsFlow.map { items -> items.find { it.id == id } }
     }
 
 
@@ -90,7 +95,7 @@ class FakeItemDao : ItemDao {
         updateData(currentItems.map { if (it.id == id) it.copy(usageDates = dates) else it })
     }
 
-    // --- Utility methods for test setup ---
+    // --- Methods for test setup ---
     suspend fun addItems(vararg itemsToAdd: Item) {
         itemsToAdd.forEach { insert(it) } // Use existing insert logic for consistency
     }
