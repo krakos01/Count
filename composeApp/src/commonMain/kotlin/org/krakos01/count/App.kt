@@ -84,6 +84,7 @@ fun App() {
                 onReset = countVM::resetCount,
                 onRevert = countVM::revertChanges,
                 onPickerLauncher = countVM::importFromCsv,
+                onSaverLauncher = countVM::exportToCsv,
                 onThemeChange = {
                     scope.launch {
                         when (currentTheme) {

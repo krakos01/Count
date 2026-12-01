@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +36,7 @@ import org.krakos01.count.Utils.Dark_mode
 import org.krakos01.count.Utils.Light_mode
 import org.krakos01.count.Utils.SortOrder
 import java.io.InputStream
+import java.io.OutputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +54,7 @@ fun CountTopBar(
     onReset: () -> Unit,
     onRevert: () -> Unit,
     onPickerLauncher: (InputStream) -> Unit,
+    onSaverLauncher: (OutputStream) -> Unit = {},
     onThemeChange: () -> Unit
 ) {
     TopAppBar(
@@ -80,6 +83,7 @@ fun CountTopBar(
                 onReset = onReset,
                 onRevert = onRevert,
                 onImportCsv = onPickerLauncher,
+                onExportCsv = onSaverLauncher,
                 onThemeChange = onThemeChange,
                 darkModeOn = darkModeOn
             )
@@ -98,12 +102,14 @@ fun TopAppBarActions(
     onRevert: () -> Unit,
     selectedCount: Int,
     onImportCsv: (InputStream) -> Unit,
+    onExportCsv: (OutputStream) -> Unit = {},
     onThemeChange: () -> Unit,
     darkModeOn: Boolean
 ) {
     var expandedActionsMenu by remember { mutableStateOf(false) }
     var expandedSortMenu by remember { mutableStateOf(false) }
     var displayPickerLauncher by remember { mutableStateOf(false) }
+    var displaySaverLauncher by remember { mutableStateOf(false) }
 
 
     if (displayPickerLauncher) {
@@ -111,6 +117,14 @@ fun TopAppBarActions(
             onFileSelected = onImportCsv,
             onDismiss = { displayPickerLauncher = false },
             launchPicker = true
+        )
+    }
+
+    if (displaySaverLauncher) {
+        FileSaverSetup(
+            onSave = onExportCsv,
+            onDismiss = { displaySaverLauncher = false },
+            launchSaver = true
         )
     }
 
@@ -181,6 +195,13 @@ fun TopAppBarActions(
                         leadingIcon = { Icon(Icons.Default.Create, "Import data") },
                         onClick = {
                             displayPickerLauncher = true
+                            expandedActionsMenu = false
+                        })
+                    DropdownMenuItem(
+                        text = { Text("Export data") },
+                        leadingIcon = { Icon(Icons.Default.Share, "Export data") },
+                        onClick = {
+                            displaySaverLauncher = true
                             expandedActionsMenu = false
                         })
                     DropdownMenuItem(

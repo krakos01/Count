@@ -27,6 +27,7 @@ import org.krakos01.count.Model.Item
 import org.krakos01.count.Utils.SortOrder
 import org.krakos01.count.Utils.nowDateTime
 import java.io.InputStream
+import java.io.OutputStream
 
 
 data class CountUiState(
@@ -320,6 +321,15 @@ class CountViewModel(
             }
         } catch (e: Exception) {
             println("Error reading CSV: ${e.message}")
+        }
+    }
+
+    fun exportToCsv(outputStream: OutputStream) = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val itemsToExport = allItemsSource.value.ifEmpty { uiState.value.items }
+            csvRepository.writeItemsToCsv(outputStream, itemsToExport)
+        } catch (e: Exception) {
+            println("Error writing CSV: ${e.message}")
         }
     }
 
